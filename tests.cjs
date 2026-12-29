@@ -1,0 +1,64 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('./core.js'),W=require('./world.js');
+let checks=0;
+function check(name,fn){fn();checks++;console.log('PASS',name)}
+check('four bounded original terrains and safe start/gates',()=>{
+ assert.equal(W.LEVELS.length,4);
+ for(const def of W.LEVELS){
+  const level=W.levelInfo(def.id);assert.equal(level.gates.length,6);
+  assert(level.spawn[1]>W.altitude(level,level.spawn[0],level.spawn[2])+180);
+  for(const gate of level.gates){assert(gate.pos[1]-W.altitude(level,gate.pos[0],gate.pos[2])>=180);assert(gate.radius>=100);}
+  for(let x=-2000;x<=2000;x+=500)for(let z=-2500;z<=2500;z+=500)assert(Number.isFinite(W.terrain(level,x,z)));
+ }
+});
+check('flight basis normalized and orthogonal over randomized input',()=>{
+ const rand=C.rng(7);
+ for(let i=0;i<300;i++){
+  const b=C.flightBasis(rand()*C.TAU,rand()*.8-.4,rand()*1.8-.9);
+  for(const v of [b.f,b.r,b.up])assert(Math.abs(C.length(v)-1)<1e-9);
+  assert(Math.abs(C.dot(b.f,b.r))<1e-9);assert(Math.abs(C.dot(b.f,b.up))<1e-9);assert(Math.abs(C.dot(b.up,b.r))<1e-9);
+ }
+});
+check('keyboard-equivalent pitch turn/roll and boost respond, bounded speed',()=>{
+ const l=W.levelInfo('canyon'),s=C.createFlight(l);s.mode='flying';s.pos[1]=850;
+ const floor=()=>0;
+ for(let i=0;i<180;i++)C.step(s,{turn:.7,pitch:.6,boost:true,throttle:.8},1/60,l,floor);
+ assert(s.pos[1]>880);assert(s.pos[0]>100);assert(s.yaw>.3);assert(s.bank>.2);assert(s.speed>390&&s.speed<=535);assert(s.throttle===.8);
+});
+check('frame delta clamp and pause freeze',()=>{
+ const l=W.levelInfo('canyon'),s=C.createFlight(l);s.mode='flying';s.pos[1]=850;
+ C.step(s,{turn:1},100,l,()=>0);assert(s.elapsed<=.05001);
+ s.mode='paused';const before=JSON.stringify(s);C.step(s,{boost:true},1,l,()=>0);assert.equal(JSON.stringify(s),before);
+});
+check('continuous segment gate crossing and route completion',()=>{
+ const l={spawn:[0,500,0],yaw:0,ceiling:3000,limit:10000,gates:[{pos:[0,500,25],radius:5},{pos:[0,500,50],radius:5}]};
+ const s=C.createFlight(l);s.mode='flying';s.speed=510;s.targetSpeed=510;
+ for(let i=0;i<20&&s.mode==='flying';i++)C.step(s,{throttle:1,boost:true},1/60,l,()=>0);
+ assert.equal(s.mode,'complete');assert.equal(s.gate,2);assert(s.score>=200);
+});
+check('automatic collision recovery never destroys route progress',()=>{
+ const l=W.levelInfo('canyon'),s=C.createFlight(l);s.mode='flying';s.gate=2;s.score=500;s.pos[1]=10;
+ C.step(s,{},1/60,l,()=>900);
+ assert.equal(s.recoveries,1);assert.equal(s.gate,2);assert(s.pos[1]>1050);assert.equal(s.score,400);assert(s.recovery>0);assert.equal(s.mode,'flying');
+});
+check('30 original deterministic spectral components and stable bounded normals',()=>{
+ const w=C.waveSpectrum(2027);assert.equal(w.length,30);assert.deepEqual(w,C.waveSpectrum(2027));
+ for(let i=0;i<100;i++){const q=C.waveAt(w,i*233-9000,i*271,i*.31);assert(Number.isFinite(q.height)&&Math.abs(q.height)<40);assert(Math.abs(C.length(q.normal)-1)<1e-8);}
+});
+function meshOK(mesh){
+ assert.equal(mesh.vertices.length%12,0);assert(mesh.vertices.every(Number.isFinite));assert(mesh.indices.every(x=>x<mesh.vertices.length/12));assert.equal(mesh.indices.length%3,0);
+}
+check('procedural terrain and forest meshes are finite and bounded',()=>{
+ for(const def of W.LEVELS){const l=W.levelInfo(def.id);const m=W.terrainMesh(l,42);meshOK(m);assert.equal(m.indices.length,42**2*6);
+ if(l.id!=='city'){const f=W.forest(l,80);meshOK(f.mesh);assert(f.count<=80);assert(f.count>0);}}
+});
+check('original procedural city buildings, roads, and recessed-facade material',()=>{
+ const m=W.city(W.levelInfo('city'));assert(m.count>150);meshOK(m.mesh);meshOK(m.roads);
+ assert(m.mesh.vertices.some((n,i)=>i%12===9&&n===3));
+});
+check('fictional detailed aerodynamic-form model and gate geometry valid',()=>{
+ const j=W.jet(),t=W.torus();meshOK(j);meshOK(t);assert(j.indices.length>2000);
+ const z=[];for(let i=2;i<j.vertices.length;i+=12)z.push(j.vertices[i]);
+ assert(Math.max(...z)>25&&Math.min(...z)<-16);
+});
+console.log(checks+'/10 focused checks passed');
