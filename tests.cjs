@@ -36,6 +36,14 @@ check('continuous segment gate crossing and route completion',()=>{
  for(let i=0;i<20&&s.mode==='flying';i++)C.step(s,{throttle:1,boost:true},1/60,l,()=>0);
  assert.equal(s.mode,'complete');assert.equal(s.gate,2);assert(s.score>=200);
 });
+check('ring plane rejects near-side and reverse passage, accepts real forward crossing',()=>{
+ const l={spawn:[0,500,0],yaw:0,ceiling:3000,limit:10000,gates:[{pos:[0,500,100],radius:20}]};
+ const run=(pos,yaw,frames)=>{const s=C.createFlight(l);s.mode='flying';s.pos=pos;s.yaw=yaw;s.speed=125;s.targetSpeed=125;for(let i=0;i<frames;i++)C.step(s,{throttle:0},1/60,l,()=>0);return s};
+ assert.equal(run([0,500,88],0,3).gate,0,'entering old sphere is not crossing');
+ assert.equal(run([25,500,90],0,10).gate,0,'outside aperture');
+ assert.equal(run([0,500,110],Math.PI,10).gate,0,'reverse passage');
+ const pass=run([0,500,90],0,10);assert.equal(pass.gate,1);assert.equal(pass.score,200);
+});
 check('automatic collision recovery never destroys route progress',()=>{
  const l=W.levelInfo('canyon'),s=C.createFlight(l);s.mode='flying';s.gate=2;s.score=500;s.pos[1]=10;
  C.step(s,{},1/60,l,()=>900);
@@ -61,4 +69,4 @@ check('fictional detailed aerodynamic-form model and gate geometry valid',()=>{
  const z=[];for(let i=2;i<j.vertices.length;i+=12)z.push(j.vertices[i]);
  assert(Math.max(...z)>25&&Math.min(...z)<-16);
 });
-console.log(checks+'/10 focused checks passed');
+console.log(checks+' focused checks passed');

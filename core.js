@@ -38,11 +38,16 @@
   function approachGate(state, level, previous) {
     const gate=level.gates[state.gate];
     if (!gate) return;
-    const delta=sub(state.pos,previous), target=sub(gate.pos,previous);
-    const s=clamp(dot(target,delta)/Math.max(dot(delta,delta),1e-9),0,1);
-    const nearest=add(previous,mul(delta,s));
-    const d=length(sub(gate.pos,nearest));
     state.lastGateDistance=length(sub(gate.pos,state.pos));
+    // Match the rendered ring plane, not a surrounding invisible sphere.
+    const before=state.gate===0?level.spawn:level.gates[state.gate-1].pos;
+    const forward=norm([gate.pos[0]-before[0],0,gate.pos[2]-before[2]]);
+    if (length(forward)<1e-9) return;
+    const from=dot(sub(previous,gate.pos),forward),to=dot(sub(state.pos,gate.pos),forward);
+    if (!(from<0 && to>=0)) return; // A reverse or side approach is not a pass.
+    const fraction=-from/(to-from);
+    const crossing=add(previous,mul(sub(state.pos,previous),fraction));
+    const d=length(sub(gate.pos,crossing));
     if (d<gate.radius) {
       const clean=clamp(1-d/gate.radius,0,1);
       state.score+=100+Math.round(clean*100);
