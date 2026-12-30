@@ -55,6 +55,18 @@ check('ring plane rejects near-side and reverse passage, accepts real forward cr
  assert.equal(run([0,500,110],Math.PI,10).gate,0,'reverse passage');
  const pass=run([0,500,90],0,10);assert.equal(pass.gate,1);assert.equal(pass.score,200);
 });
+check('expedition medals and journal require completion and retain independent personal bests',()=>{
+ const l={gates:Array.from({length:6},()=>({}))};
+ const base={mode:'complete',gate:6,score:900,elapsed:32,cleanGates:5,recoveries:0};
+ assert.equal(C.expeditionSummary({...base,mode:'flying'},l),null);
+ const gold=C.expeditionSummary(base,l);assert.equal(gold.medal,'Gold');
+ const silver=C.expeditionSummary({...base,cleanGates:3,recoveries:1,score:1000,elapsed:40},l);assert.equal(silver.medal,'Silver');
+ const bronze=C.expeditionSummary({...base,cleanGates:2,recoveries:0,score:700,elapsed:25},l);assert.equal(bronze.medal,'Bronze');
+ let record=C.recordExpedition(null,gold);record=C.recordExpedition(record,silver);record=C.recordExpedition(record,bronze);
+ assert.deepEqual(record,{completions:3,bestScore:1000,fastestMs:25000,bestMedal:'Gold'});
+ assert(C.validExpeditionRecord(record));assert.equal(C.validExpeditionRecord({completions:1,bestScore:'bad',fastestMs:10,bestMedal:'Gold'}),false);
+ assert.equal(C.recordExpedition(record,null),null);
+});
 check('automatic collision recovery never destroys route progress',()=>{
  const l=W.levelInfo('canyon'),s=C.createFlight(l);s.mode='flying';s.gate=2;s.score=500;s.pos[1]=10;
  C.step(s,{},1/60,l,()=>900);

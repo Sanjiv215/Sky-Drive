@@ -12,8 +12,14 @@
       if(['chase','wide','nose'].includes(s.camera))camera=s.camera;return s;
     }catch(e){return {};}
   }
-  const saved=loadSaved(),best={...(saved.best||{})};
-  function save(){try{localStorage.setItem(STORAGE,JSON.stringify({quality,camera,best}));}catch(e){}}
+  const saved=loadSaved(),best={},journal={};
+  // Keep legacy score records distinct: the ring scoring rule changed in this review.
+  for(const l of W.LEVELS){
+    const legacy=saved.best?.[l.id];if(Number.isSafeInteger(legacy)&&legacy>=0)best[l.id]=legacy;
+    const record=saved.journal?.[l.id];if(C.validExpeditionRecord(record))journal[l.id]={...record};
+  }
+  function formatDuration(ms){const sec=Math.floor(ms/1000);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify({quality,camera,best,journal}));}catch(e){}}
   function showFatal(e){running=false;ui.menu.hidden=true;ui.hud.hidden=true;ui.dialog.hidden=true;ui.settings.hidden=true;ui.fatal.hidden=false;
     $('fatalText').textContent='The graphics engine could not start: '+e.message+'. Try a WebGL2 browser with hardware acceleration.';console.error(e);}
   function setSelect(){
@@ -26,7 +32,8 @@
       b.setAttribute('aria-pressed',String(l.id===level.id));
       const n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');
       const t=document.createElement('strong');t.textContent=l.name;
-      const d=document.createElement('em');d.textContent=l.tag.split(' / ')[1]+(best[l.id]?' · Best '+best[l.id]:'');
+      const d=document.createElement('em'),record=journal[l.id];
+      d.textContent=l.tag.split(' / ')[1]+(record?' · '+record.bestMedal+' · Fastest '+formatDuration(record.fastestMs)+' · Best '+record.bestScore:best[l.id]?' · Legacy best '+best[l.id]:' · Uncompleted');
       b.append(n,t,d);b.onclick=()=>selectLevel(l.id);$('levelCards').append(b);
     });
   }
@@ -53,7 +60,8 @@
     if(mode==='complete'){
       $('dialogKicker').textContent='Expedition complete';
       $('dialogTitle').textContent=level.name+' conquered.';
-      $('dialogText').textContent=state.score+' points • '+state.gate+' gates • '+Math.floor(state.elapsed)+' sec • '+state.recoveries+(state.recoveries===1?' recovery':' recoveries')+'. Take another flight route or replay this one.';
+      const summary=C.expeditionSummary(state,level),record=journal[level.id];
+      $('dialogText').textContent=summary?summary.medal+' medal • '+summary.score+' points • '+summary.clean+'/'+summary.total+' clean rings • '+formatDuration(summary.durationMs)+' • '+summary.recoveries+(summary.recoveries===1?' recovery':' recoveries')+(record?' • Best time '+formatDuration(record.fastestMs):'')+'. Take another route or replay this one.': 'Route complete.';
     }else{
       $('dialogKicker').textContent=gpuLost?'Graphics interrupted':'Flight paused';
       $('dialogTitle').textContent=gpuLost?'Recovering the view.':'Take a breath.';
@@ -130,7 +138,7 @@
     let before=state.gate;
     C.step(state,getInput(),dt,level,(x,z)=>W.altitude(level,x,z));
     if(state.gate!==before)updateProgress();
-    if(state.mode==='complete'){best[level.id]=Math.max(best[level.id]||0,state.score);save();titleDialog('complete');}
+    if(state.mode==='complete'){const summary=C.expeditionSummary(state,level),record=C.recordExpedition(journal[level.id],summary);if(record)journal[level.id]=record;save();titleDialog('complete');}
   }
   function frame(ts){
     if(!running)return;requestAnimationFrame(frame);
@@ -187,7 +195,7 @@
   // Read-only QA state for local deterministic browser checks.
   Object.defineProperty(window,'SkyDriveQA',{value:Object.freeze({
     snapshot:()=>({version:'1.0.0',level:level.id,mode:state.mode,position:state.pos.slice(),yaw:state.yaw,pitch:state.pitch,
-      bank:state.bank,speed:state.speed,time:state.elapsed,gate:state.gate,score:state.score,boost:state.boost,boostCharge:state.boostCharge,boostLocked:state.boostLocked,quality,camera,
+      bank:state.bank,speed:state.speed,time:state.elapsed,gate:state.gate,score:state.score,cleanGates:state.cleanGates,journal:JSON.parse(JSON.stringify(journal)),boost:state.boost,boostCharge:state.boostCharge,boostLocked:state.boostLocked,quality,camera,
       fps:visualFPS,water:level.water,clouds:level.clouds,gamepadPresent,gamepadMode,
       graphicsLost:gpuLost,graphics:JSON.parse(JSON.stringify(renderer.stats))})
   })});

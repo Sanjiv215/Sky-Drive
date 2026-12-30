@@ -27,7 +27,7 @@
   }
   function createFlight(level) {
     return {pos:level.spawn.slice(),yaw:level.yaw||0,pitch:0,bank:0,speed:235,targetSpeed:235,
-      boost:false,boostCharge:1,boostLocked:false,throttle:0.62,shield:1,score:0,gate:0,elapsed:0,mode:'ready',
+      boost:false,boostCharge:1,boostLocked:false,throttle:0.62,shield:1,score:0,gate:0,cleanGates:0,elapsed:0,mode:'ready',
       recovery:0,recoveries:0,message:'',checkpoint:level.spawn.slice(),checkpointYaw:level.yaw||0,
       lastGateDistance:Infinity,gateSignal:0,warning:false,trail:0};
   }
@@ -51,6 +51,7 @@
     if (d<gate.radius) {
       const clean=clamp(1-d/gate.radius,0,1);
       state.score+=100+Math.round(clean*100);
+      if (clean>=.65) state.cleanGates++;
       state.gate++;
       state.gateSignal=1;
       state.checkpoint=state.pos.slice();
@@ -119,6 +120,29 @@
     approachGate(state,level,prev);
     return state;
   }
+  const MEDALS=['Bronze','Silver','Gold'];
+  function expeditionSummary(state, level) {
+    const total=level.gates.length;
+    if (state.mode!=='complete'||state.gate!==total||total<=0||!Number.isFinite(state.elapsed)||state.elapsed<=0) return null;
+    const clean=clamp(Math.floor(state.cleanGates||0),0,total);
+    const recoveries=Math.max(0,Math.floor(state.recoveries||0));
+    const medal=recoveries===0&&clean>=Math.ceil(total*.8)?'Gold':recoveries<=1&&clean>=Math.ceil(total*.5)?'Silver':'Bronze';
+    return {score:Math.max(0,Math.floor(state.score)),durationMs:Math.max(1,Math.round(state.elapsed*1000)),clean,total,recoveries,medal};
+  }
+  function validExpeditionRecord(value) {
+    const positive=n=>Number.isSafeInteger(n)&&n>0;
+    return !!value&&typeof value==='object'&&positive(value.completions)&&Number.isSafeInteger(value.bestScore)&&value.bestScore>=0&&
+      positive(value.fastestMs)&&MEDALS.includes(value.bestMedal);
+  }
+  function recordExpedition(previous, summary) {
+    if (!summary||!MEDALS.includes(summary.medal)||!Number.isSafeInteger(summary.score)||summary.score<0||
+        !Number.isSafeInteger(summary.durationMs)||summary.durationMs<=0) return null;
+    const old=validExpeditionRecord(previous)?previous:null;
+    return {completions:Math.min(Number.MAX_SAFE_INTEGER,(old?.completions||0)+1),
+      bestScore:Math.max(old?.bestScore||0,summary.score),
+      fastestMs:Math.min(old?.fastestMs||Infinity,summary.durationMs),
+      bestMedal:MEDALS[Math.max(MEDALS.indexOf(old?.bestMedal),MEDALS.indexOf(summary.medal))]};
+  }
   function routeDirection(state, gate) {
     const v=sub(gate.pos,state.pos);
     const {f,r,up}=flightBasis(state.yaw,state.pitch,state.bank);
@@ -157,5 +181,5 @@
     for(const [kx,kz,a,w] of waves){const p=x*kx+z*kz+w*t;y+=a*Math.sin(p);nx+=a*kx*Math.cos(p);nz+=a*kz*Math.cos(p);}
     return {height:y,normal:norm([-nx,1,-nz])};
   }
-  return {PI,TAU,clamp,mix,smooth,ease,dot,add,sub,mul,cross,length,norm,wrap,flightBasis,createFlight,resetFlight,step,routeDirection,rng,hash,noise,fbm,waveSpectrum,waveAt};
+  return {PI,TAU,clamp,mix,smooth,ease,dot,add,sub,mul,cross,length,norm,wrap,flightBasis,createFlight,resetFlight,step,expeditionSummary,validExpeditionRecord,recordExpedition,routeDirection,rng,hash,noise,fbm,waveSpectrum,waveAt};
 });
