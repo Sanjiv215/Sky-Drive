@@ -2,7 +2,7 @@
   'use strict';
   const C=window.SkyCore,W=window.SkyWorld,R=window.SkyRender,$=id=>document.getElementById(id);
   const ui={scene:$('scene'),menu:$('menu'),hud:$('flightHUD'),touch:$('touchPad'),dialog:$('dialog'),settings:$('settingsPanel'),fatal:$('fatal')};
-  const key=new Set(),touch=new Set(),fixed=1/60;
+  const key=new Set(),touch=new Map(),fixed=1/60;
   let level=W.levelInfo('canyon'),state=C.createFlight(level),renderer,camera='chase',quality='medium';
   let pausedBySettings=false,settingsPrevious='ready',accumulator=0,last=0,lastDraw=0,running=true,lastHUD=0,fpsStart=0,fpsFrames=0,visualFPS=0;
   let gamepadPresent=false,gamepadMode='Keyboard & touch',gpuLost=false;
@@ -55,6 +55,7 @@
     ui.scene.focus?.();
   }
   function closeKeys(){key.clear();touch.clear();document.querySelectorAll('.touch .active').forEach(b=>b.classList.remove('active'));}
+  const touchActive=name=>Array.from(touch.values()).some(button=>button.dataset.input===name);
   function titleDialog(mode){
     ui.dialog.hidden=false;ui.touch.hidden=true;closeKeys();$('resume').hidden=mode==='complete';$('nextLevel').hidden=mode!=='complete';
     if(mode==='complete'){
@@ -67,13 +68,14 @@
       $('dialogTitle').textContent=gpuLost?'Recovering the view.':'Take a breath.';
       $('dialogText').textContent=gpuLost?'The browser lost its graphics context. We will pause the simulation until graphics return.':'Your route and timer are frozen. Resume whenever you are ready.';
     }
+    $(mode==='complete'?'nextLevel':'resume').focus();
   }
   function pause(){if(state.mode!=='flying')return;state.mode='paused';titleDialog('paused');}
   function resume(){
     if(gpuLost||state.mode!=='paused')return;
-    state.mode='flying';ui.dialog.hidden=true;ui.touch.hidden=!('ontouchstart'in window||navigator.maxTouchPoints>0);accumulator=0;closeKeys();
+    state.mode='flying';ui.dialog.hidden=true;ui.touch.hidden=!('ontouchstart'in window||navigator.maxTouchPoints>0);accumulator=0;closeKeys();ui.scene.focus();
   }
-  function home(){state=C.createFlight(level);state.mode='ready';ui.hud.hidden=true;ui.touch.hidden=true;ui.dialog.hidden=true;ui.settings.hidden=true;ui.menu.hidden=false;closeKeys();renderer.loadLevel(level);createCards();}
+  function home(){state=C.createFlight(level);state.mode='ready';ui.hud.hidden=true;ui.touch.hidden=true;ui.dialog.hidden=true;ui.settings.hidden=true;ui.menu.hidden=false;closeKeys();renderer.loadLevel(level);createCards();$('start').focus();}
   function nextLevel(){const i=W.LEVELS.findIndex(x=>x.id===level.id);level=W.levelInfo(W.LEVELS[(i+1)%W.LEVELS.length].id);renderer.loadLevel(level);start();}
   function updateSettings(q){
     try{if(R.QUALITY[q]){quality=q;renderer.setQuality(quality);setSelect();save();}}
@@ -82,20 +84,23 @@
   function openSettings(){
     settingsPrevious=state.mode;pausedBySettings=state.mode==='flying';
     if(pausedBySettings){state.mode='paused';closeKeys();}
-    ui.settings.hidden=false;setSelect();ui.touch.hidden=true;
+    ui.settings.hidden=false;setSelect();ui.touch.hidden=true;$('settingsClose').focus();
   }
   function closeSettings(){
     ui.settings.hidden=true;
-    if(pausedBySettings&&state.mode==='paused'&&!gpuLost){state.mode='flying';ui.touch.hidden=!('ontouchstart'in window||navigator.maxTouchPoints>0);}
+    if(pausedBySettings&&state.mode==='paused'&&!gpuLost&&!document.hidden){state.mode='flying';ui.touch.hidden=!('ontouchstart'in window||navigator.maxTouchPoints>0);ui.scene.focus();}
+    else if(pausedBySettings&&state.mode==='paused')titleDialog('paused');
+    else if(!ui.dialog.hidden)$(state.mode==='complete'?'nextLevel':'resume').focus();
+    else $('settingsBtn').focus();
     pausedBySettings=false;accumulator=0;closeKeys();
   }
   function toggleCamera(){camera=['chase','wide','nose'][(['chase','wide','nose'].indexOf(camera)+1)%3];setSelect();save();}
   const pressed=(...names)=>names.some(n=>key.has(n));
   function getInput(){
-    let turn=+(pressed('KeyD','ArrowRight')||touch.has('turnRight'))-+(pressed('KeyA','ArrowLeft')||touch.has('turnLeft'));
-    let pitch=+(pressed('KeyW','ArrowUp')||touch.has('pitchUp'))-+(pressed('KeyS','ArrowDown')||touch.has('pitchDown'));
+    let turn=+(pressed('KeyD','ArrowRight')||touchActive('turnRight'))-+(pressed('KeyA','ArrowLeft')||touchActive('turnLeft'));
+    let pitch=+(pressed('KeyW','ArrowUp')||touchActive('pitchUp'))-+(pressed('KeyS','ArrowDown')||touchActive('pitchDown'));
     let throttleDelta=+(pressed('Equal','NumpadAdd','KeyR'))-+(pressed('Minus','NumpadSubtract','KeyF'));
-    let boost=pressed('ShiftLeft','ShiftRight','Space')||touch.has('boost');
+    let boost=pressed('ShiftLeft','ShiftRight','Space')||touchActive('boost');
     try{
       const gp=Array.from(navigator.getGamepads?.()||[]).find(x=>x&&x.connected);
       gamepadPresent=Boolean(gp);gamepadMode=gp?'Gamepad / keyboard':'Keyboard & touch';
@@ -169,7 +174,17 @@
     }catch(e){showFatal(e);}
   });
   window.addEventListener('keydown',e=>{
-    if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return;
+    if(e.code==='Tab'&&(!ui.settings.hidden||!ui.dialog.hidden)){
+      const modal=!ui.settings.hidden?ui.settings:ui.dialog;
+      const controls=Array.from(modal.querySelectorAll('button:not([hidden]),select:not([hidden])'));
+      if(controls.length&&((e.shiftKey&&document.activeElement===controls[0])||(!e.shiftKey&&document.activeElement===controls[controls.length-1]))){
+        e.preventDefault();controls[e.shiftKey?controls.length-1:0].focus();
+      }
+      return;
+    }
+    // Leave native button activation, slider/select controls and links intact.
+    // Escape still operates the current game dialog.
+    if(e.code!=='Escape'&&e.target?.closest?.('button,a,input,select,textarea,[contenteditable=true]'))return;
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Escape'].includes(e.code))e.preventDefault();
     if(!e.repeat){
       if(e.code==='Escape'){if(!ui.settings.hidden)closeSettings();else if(state.mode==='flying')pause();else if(state.mode==='paused')resume();}
@@ -182,9 +197,12 @@
   window.addEventListener('blur',()=>{if(state.mode==='flying')pause();closeKeys();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='flying')pause();});
   document.querySelectorAll('[data-input]').forEach(b=>{
-    const stop=e=>{touch.delete(b.dataset.input);b.classList.remove('active');if(e&&b.hasPointerCapture?.(e.pointerId))b.releasePointerCapture(e.pointerId);};
-    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.add(b.dataset.input);b.classList.add('active');});
-    b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',()=>{touch.delete(b.dataset.input);b.classList.remove('active');});
+    const stop=e=>{if(touch.get(e.pointerId)!==b)return;touch.delete(e.pointerId);
+      b.classList.toggle('active',Array.from(touch.values()).includes(b));
+      if(b.hasPointerCapture?.(e.pointerId))b.releasePointerCapture(e.pointerId);};
+    b.addEventListener('pointerdown',e=>{if(state.mode!=='flying'||touch.has(e.pointerId))return;
+      e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b);b.classList.add('active');});
+    b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);
   });
   $('start').onclick=start;$('resume').onclick=resume;$('restart').onclick=start;$('home').onclick=home;$('nextLevel').onclick=nextLevel;
   $('touchPause').onclick=pause;$('settingsBtn').onclick=()=>ui.settings.hidden?openSettings():closeSettings();

@@ -8,7 +8,7 @@
 </head>
 <body>
 <main id="app">
-  <canvas id="scene" aria-label="Fictional cinematic flight game"></canvas>
+  <canvas id="scene" tabindex="0" aria-label="Fictional cinematic flight game"></canvas>
   <div id="vignette" aria-hidden="true"></div>
   <header class="topline"><a class="brand" href="index.html"><span class="brand-mark"></span> SKY DRIVE<span class="version">V1.0.0</span></a>
     <div class="top-right"><span id="fps">Graphics loading</span><button id="settingsBtn" aria-label="Graphics and controls">Settings</button></div>
@@ -42,8 +42,8 @@
       <div class="quality"><label for="graphics">Visual quality</label><select id="graphics"><option value="low">Low • Efficient</option><option value="medium" selected>Medium • Balanced</option><option value="high">High • Cinematic</option></select></div>
     </aside>
   </section>
-  <section id="dialog" class="dialog" hidden><div class="dialog-body"><p class="eyebrow" id="dialogKicker">Flight paused</p><h2 id="dialogTitle">Take a breath.</h2><p id="dialogText">Your flight is paused.</p><div class="dialog-actions"><button id="resume" class="primary">Resume flight</button><button id="restart">Restart route</button><button id="nextLevel" hidden>Next expedition</button><button id="home">Route select</button></div></div></section>
-  <section id="settingsPanel" class="settings" hidden>
+  <section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden><div class="dialog-body"><p class="eyebrow" id="dialogKicker">Flight paused</p><h2 id="dialogTitle">Take a breath.</h2><p id="dialogText">Your flight is paused.</p><div class="dialog-actions"><button id="resume" class="primary">Resume flight</button><button id="restart">Restart route</button><button id="nextLevel" hidden>Next expedition</button><button id="home">Route select</button></div></div></section>
+  <section id="settingsPanel" class="settings" role="dialog" aria-modal="true" aria-label="Flight settings" hidden>
     <div class="settings-head"><h2>Flight settings</h2><button id="settingsClose" aria-label="Close settings">×</button></div>
     <label>Graphics tier<select id="settingsGraphics"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
     <label>Camera<select id="cameraSelect"><option value="chase">Cinematic chase</option><option value="wide">Wide chase</option><option value="nose">Nose view</option></select></label>
