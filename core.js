@@ -87,15 +87,24 @@
     const surface=terrain(state.pos[0],state.pos[2]);
     const clearance=state.pos[1]-surface;
     state.warning=clearance<85;
-    if (state.recovery<=0 && (clearance<12 || Math.abs(state.pos[0])>level.limit || Math.abs(state.pos[2])>level.limit)) {
-      state.recoveries++;
-      state.shield=Math.max(.25,state.shield-.18);
-      state.score=Math.max(0,state.score-100);
+    const outside=Math.abs(state.pos[0])>level.limit || Math.abs(state.pos[2])>level.limit;
+    if (clearance<12 || outside) {
+      if (state.recovery<=0) {
+        state.recoveries++;
+        state.shield=Math.max(.25,state.shield-.18);
+        state.score=Math.max(0,state.score-100);
+        state.recovery=2.5;
+      }
+      // Recovery always relocates to stable route progress, even during grace.
+      // Grace prevents repeated deductions, not terrain or boundary penetration.
       state.pos=state.checkpoint.slice();
       state.pos[1]=Math.max(state.pos[1]+38,terrain(state.pos[0],state.pos[2])+180);
-      state.yaw=state.checkpointYaw;state.pitch=0;state.bank=0;state.speed=180;
-      state.recovery=2.5;state.message='Flight assist • Safe recovery';state.warning=false;
-      return state;
+      const next=level.gates[state.gate];
+      const dx=next?next.pos[0]-state.pos[0]:0,dz=next?next.pos[2]-state.pos[2]:0;
+      state.yaw=Math.hypot(dx,dz)>1e-6?Math.atan2(dx,dz):state.checkpointYaw;
+      state.pitch=0;state.bank=0;state.speed=180;
+      state.message='Flight assist • Safe recovery';state.warning=false;
+      return state; // A relocation never counts as a gate crossing.
     }
     approachGate(state,level,prev);
     return state;

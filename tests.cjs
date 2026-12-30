@@ -49,6 +49,16 @@ check('automatic collision recovery never destroys route progress',()=>{
  C.step(s,{},1/60,l,()=>900);
  assert.equal(s.recoveries,1);assert.equal(s.gate,2);assert(s.pos[1]>1050);assert.equal(s.score,400);assert(s.recovery>0);assert.equal(s.mode,'flying');
 });
+check('recovery reorients to the next ring without repeated penalty during grace',()=>{
+ const l={spawn:[0,500,0],yaw:0,ceiling:3000,limit:1000,gates:[{pos:[0,500,100],radius:30},{pos:[200,500,100],radius:30}]};
+ const s=C.createFlight(l);s.mode='flying';s.gate=1;s.score=500;s.checkpoint=[0,500,100];s.checkpointYaw=0;s.pos=[0,10,200];
+ C.step(s,{},1/60,l,()=>100);
+ assert.equal(s.recoveries,1);assert.equal(s.gate,1);assert.equal(s.score,400);assert(Math.abs(s.yaw-Math.PI/2)<1e-9);
+ s.pos=[1200,500,100];C.step(s,{},1/60,l,()=>100);
+ assert.equal(s.recoveries,1);assert.equal(s.score,400);assert.equal(s.gate,1);assert(Math.abs(s.pos[0])<=l.limit);
+ s.pos=[100,1,100];C.step(s,{},1/60,l,()=>100);
+ assert.equal(s.recoveries,1);assert(s.pos[1]>=280);assert.equal(s.gate,1);
+});
 check('30 original deterministic spectral components and stable bounded normals',()=>{
  const w=C.waveSpectrum(2027);assert.equal(w.length,30);assert.deepEqual(w,C.waveSpectrum(2027));
  for(let i=0;i<100;i++){const q=C.waveAt(w,i*233-9000,i*271,i*.31);assert(Number.isFinite(q.height)&&Math.abs(q.height)<40);assert(Math.abs(C.length(q.normal)-1)<1e-8);}
