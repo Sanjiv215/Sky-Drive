@@ -25,6 +25,17 @@ check('keyboard-equivalent pitch turn/roll and boost respond, bounded speed',()=
  for(let i=0;i<180;i++)C.step(s,{turn:.7,pitch:.6,boost:true,throttle:.8},1/60,l,floor);
  assert(s.pos[1]>880);assert(s.pos[0]>100);assert(s.yaw>.3);assert(s.bank>.2);assert(s.speed>390&&s.speed<=535);assert(s.throttle===.8);
 });
+check('boost reserve drains, exhausted boost locks until released, and resets on new flight',()=>{
+ const l={spawn:[0,500,0],yaw:0,ceiling:3000,limit:1e6,gates:[]},s=C.createFlight(l);s.mode='flying';
+ const step=(n,boost)=>{for(let i=0;i<n;i++)C.step(s,{boost,throttle:1},1/60,l,()=>0)};
+ step(180,true);assert(s.boost&&s.boostCharge<.51&&s.boostCharge>.49);
+ step(240,true);assert(!s.boost&&s.boostLocked&&s.boostCharge===0);
+ step(120,true);assert.equal(s.boostCharge,0);
+ step(60,false);assert(s.boostLocked&&s.boostCharge<.11);
+ step(120,false);assert(!s.boostLocked&&s.boostCharge>.29);
+ step(1,true);assert(s.boost);assert(s.boostCharge>=0);
+ C.resetFlight(s,l);assert.equal(s.boostCharge,1);assert.equal(s.boostLocked,false);
+});
 check('frame delta clamp and pause freeze',()=>{
  const l=W.levelInfo('canyon'),s=C.createFlight(l);s.mode='flying';s.pos[1]=850;
  C.step(s,{turn:1},100,l,()=>0);assert(s.elapsed<=.05001);

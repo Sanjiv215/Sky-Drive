@@ -107,10 +107,12 @@
     $('throttlePct').textContent=Math.round(state.throttle*100)+'%';
     $('throttleSlider').value=Math.round(state.throttle*100);
     $('throttleFill').style.width=(state.throttle*100)+'%';
+    $('boostPct').textContent=Math.round(state.boostCharge*100)+'%';
+    $('boostMeter').value=Math.round(state.boostCharge*100);
     $('score').textContent=String(state.score).padStart(4,'0');
     const sec=Math.floor(state.elapsed);$('time').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
     $('warning').hidden=!state.warning;
-    const text=state.boost?'Boost active • Higher speed':state.recovery>0?'Flight assist • Returning to route':state.message;
+    const text=state.recovery>0?'Flight assist • Returning to route':state.boost?'Boost active • Higher speed':state.boostLocked?'Boost reserve empty • Release to recharge':state.message;
     $('message').textContent=text||'Follow the illuminated route gates';
     if(state.gate<level.gates.length){
       const dir=C.routeDirection(state,level.gates[state.gate]),plot=renderer.project(level.gates[state.gate].pos),marker=$('routeIndicator');
@@ -185,7 +187,7 @@
   // Read-only QA state for local deterministic browser checks.
   Object.defineProperty(window,'SkyDriveQA',{value:Object.freeze({
     snapshot:()=>({version:'1.0.0',level:level.id,mode:state.mode,position:state.pos.slice(),yaw:state.yaw,pitch:state.pitch,
-      bank:state.bank,speed:state.speed,time:state.elapsed,gate:state.gate,score:state.score,boost:state.boost,quality,camera,
+      bank:state.bank,speed:state.speed,time:state.elapsed,gate:state.gate,score:state.score,boost:state.boost,boostCharge:state.boostCharge,boostLocked:state.boostLocked,quality,camera,
       fps:visualFPS,water:level.water,clouds:level.clouds,gamepadPresent,gamepadMode,
       graphicsLost:gpuLost,graphics:JSON.parse(JSON.stringify(renderer.stats))})
   })});

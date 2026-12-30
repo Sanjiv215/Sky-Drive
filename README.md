@@ -12,7 +12,7 @@ python3 -m http.server 8787 --bind 127.0.0.1
 
 Open http://127.0.0.1:8787/ and select a route. The fallback local server is optional and must stay local.
 
-Controls: W/S or Up/Down to pitch; A/D or Left/Right to turn and bank; R/F or +/- to adjust thrust; Shift or Space to boost; C cycles cinematic chase, wide chase and nose camera; Escape pauses. Touch buttons support pitch, turn, boost and pause. Supported controllers use the left stick, A for boost, triggers for throttle. A physical controller has not yet been tested. Flight assist recovers from terrain contact or reaching the world boundary, deducts some points, and preserves cleared gates.
+Controls: W/S or Up/Down to pitch; A/D or Left/Right to turn and bank; R/F or +/- to adjust thrust; Shift or Space to boost (six-second reserve, recharge by releasing); C cycles cinematic chase, wide chase and nose camera; Escape pauses. Touch buttons support pitch, turn, boost and pause. Supported controllers use the left stick, A for boost, triggers for throttle. A physical controller has not yet been tested. Flight assist recovers from terrain contact or reaching the world boundary, deducts some points, and preserves cleared gates.
 
 ## Worlds
 

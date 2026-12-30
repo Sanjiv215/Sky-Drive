@@ -22,7 +22,7 @@
     <div id="routeIndicator" class="gate-marker"><span>◇</span><small id="gateDistance">Gate 01</small></div>
     <div id="warning" class="warning" hidden>▲ Terrain close • Climb</div>
     <div class="flight-bottom">
-      <div class="throttle"><label for="throttleSlider">Thrust <b id="throttlePct">62%</b></label><input id="throttleSlider" type="range" min="0" max="100" value="62" aria-label="Thrust"><div class="throttle-bar"><i id="throttleFill"></i></div></div>
+      <div class="throttle"><label for="throttleSlider">Thrust <b id="throttlePct">62%</b></label><input id="throttleSlider" type="range" min="0" max="100" value="62" aria-label="Thrust"><div class="throttle-bar"><i id="throttleFill"></i></div><div class="boost-reserve"><label for="boostMeter">Boost reserve <b id="boostPct">100%</b></label><meter id="boostMeter" min="0" max="100" value="100" aria-label="Boost reserve"></meter></div></div>
       <div class="mission-progress"><small id="gateProgress">0 / 6 gates</small><div id="gatePips" class="pips"></div><strong id="message">Follow the illuminated route gates</strong></div>
       <div class="time"><small>Elapsed</small><b id="time">0:00</b></div>
     </div>
@@ -47,7 +47,7 @@
     <div class="settings-head"><h2>Flight settings</h2><button id="settingsClose" aria-label="Close settings">×</button></div>
     <label>Graphics tier<select id="settingsGraphics"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
     <label>Camera<select id="cameraSelect"><option value="chase">Cinematic chase</option><option value="wide">Wide chase</option><option value="nose">Nose view</option></select></label>
-    <p>Pitch: W/S or ↑/↓. Bank & turn: A/D or ←/→. Thrust: +/−, R/F or the slider. Shift = boost. C = camera. Escape = pause. Gamepad: left stick, A = boost. Flight assist prevents permanent crashes.</p>
+    <p>Pitch: W/S or ↑/↓. Bank & turn: A/D or ←/→. Thrust: +/−, R/F or the slider. Shift = boost (limited reserve; release to recharge). C = camera. Escape = pause. Gamepad: left stick, A = boost. Flight assist prevents permanent crashes.</p>
     <p class="fine">This is an original arcade simulation, not authentic aircraft controls. Render quality trades visual depth for speed.</p>
   </section>
   <div id="fatal" class="fatal" hidden><h2>WebGL2 is needed</h2><p id="fatalText">Open in a WebGL2-capable browser. Try the latest Chromium or Safari.</p></div>

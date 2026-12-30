@@ -27,7 +27,7 @@
   }
   function createFlight(level) {
     return {pos:level.spawn.slice(),yaw:level.yaw||0,pitch:0,bank:0,speed:235,targetSpeed:235,
-      boost:false,throttle:0.62,shield:1,score:0,gate:0,elapsed:0,mode:'ready',
+      boost:false,boostCharge:1,boostLocked:false,throttle:0.62,shield:1,score:0,gate:0,elapsed:0,mode:'ready',
       recovery:0,recoveries:0,message:'',checkpoint:level.spawn.slice(),checkpointYaw:level.yaw||0,
       lastGateDistance:Infinity,gateSignal:0,warning:false,trail:0};
   }
@@ -72,7 +72,17 @@
     const roll=clamp(Number(input.roll)||0,-1,1);
     if (Number.isFinite(input.throttle)) state.throttle=clamp(input.throttle,0,1);
     else state.throttle=clamp(state.throttle+(Number(input.throttleDelta)||0)*dt*.32,0,1);
-    state.boost=!!input.boost;
+    // A six-second fictional arcade boost creates a deliberate pacing choice.
+    // Releasing recharges the reserve; empty reserve needs 20% before another use.
+    if (!input.boost) {
+      state.boostCharge=clamp(state.boostCharge+dt/10,0,1);
+      if (state.boostCharge>=.2) state.boostLocked=false;
+    }
+    state.boost=!!input.boost&&!state.boostLocked&&state.boostCharge>0;
+    if (state.boost) {
+      state.boostCharge=clamp(state.boostCharge-dt/6,0,1);
+      if (state.boostCharge<=0) {state.boostLocked=true;state.boost=false;}
+    }
     state.targetSpeed=mix(125,395,state.throttle)+(state.boost?140:0);
     state.speed=ease(state.speed,state.targetSpeed,1.7,dt);
     state.pitch=ease(state.pitch,pitch*0.43,2.0,dt);
