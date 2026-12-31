@@ -82,6 +82,17 @@ check('recovery reorients to the next ring without repeated penalty during grace
  s.pos=[100,1,100];C.step(s,{},1/60,l,()=>100);
  assert.equal(s.recoveries,1);assert(s.pos[1]>=280);assert.equal(s.gate,1);
 });
+check('missed ring has a retry hint and checkpoint return never awards progress',()=>{
+ const l={spawn:[0,500,0],yaw:0,ceiling:3000,limit:10000,gates:[{pos:[0,500,100],radius:20}]};
+ const s=C.createFlight(l);s.mode='flying';s.pos=[30,500,95];s.speed=125;s.targetSpeed=125;s.score=500;
+ for(let i=0;i<5;i++)C.step(s,{throttle:0},1/60,l,()=>0);
+ assert.equal(s.gate,0);assert.equal(s.missedGate,true);assert.match(s.message,/Ring missed/);
+ const t=s.elapsed;assert(C.returnToCheckpoint(s,l,()=>0));
+ assert.equal(s.gate,0);assert.equal(s.score,400);assert.equal(s.recoveries,1);
+ assert.equal(s.missedGate,false);assert.equal(s.elapsed,t);assert.match(s.message,/Retry/);
+ assert.equal(C.returnToCheckpoint(s,l,()=>0),false);assert.equal(s.recoveries,1);
+ s.mode='paused';s.recovery=0;assert.equal(C.returnToCheckpoint(s,l,()=>0),false);
+});
 check('30 original deterministic spectral components and stable bounded normals',()=>{
  const w=C.waveSpectrum(2027);assert.equal(w.length,30);assert.deepEqual(w,C.waveSpectrum(2027));
  for(let i=0;i<100;i++){const q=C.waveAt(w,i*233-9000,i*271,i*.31);assert(Number.isFinite(q.height)&&Math.abs(q.height)<40);assert(Math.abs(C.length(q.normal)-1)<1e-8);}

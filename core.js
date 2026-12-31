@@ -29,7 +29,7 @@
     return {pos:level.spawn.slice(),yaw:level.yaw||0,pitch:0,bank:0,speed:235,targetSpeed:235,
       boost:false,boostCharge:1,boostLocked:false,throttle:0.62,shield:1,score:0,gate:0,cleanGates:0,elapsed:0,mode:'ready',
       recovery:0,recoveries:0,message:'',checkpoint:level.spawn.slice(),checkpointYaw:level.yaw||0,
-      lastGateDistance:Infinity,gateSignal:0,warning:false,trail:0};
+      lastGateDistance:Infinity,gateSignal:0,missedGate:false,warning:false,trail:0};
   }
   function resetFlight(state, level) {
     Object.assign(state,createFlight(level));
@@ -53,12 +53,39 @@
       state.score+=100+Math.round(clean*100);
       if (clean>=.65) state.cleanGates++;
       state.gate++;
+      state.missedGate=false;
       state.gateSignal=1;
       state.checkpoint=state.pos.slice();
       state.checkpointYaw=state.yaw;
       state.message='Gate cleared +' + (100+Math.round(clean*100));
       if (state.gate===level.gates.length) {state.mode='complete';state.message='Route complete';}
+    }else{
+      state.missedGate=true;
+      state.message='Ring missed • Turn back or return to your checkpoint';
     }
+  }
+  // Relocate only the fictional game craft. No route progress is awarded by recovery.
+  function relocate(state,level,terrain,message) {
+    if (state.recovery<=0) {
+      state.recoveries++;
+      state.shield=Math.max(.25,state.shield-.18);
+      state.score=Math.max(0,state.score-100);
+      state.recovery=2.5;
+    }
+    state.pos=state.checkpoint.slice();
+    state.pos[1]=Math.max(state.pos[1]+38,terrain(state.pos[0],state.pos[2])+180);
+    const next=level.gates[state.gate];
+    const dx=next?next.pos[0]-state.pos[0]:0,dz=next?next.pos[2]-state.pos[2]:0;
+    state.yaw=Math.hypot(dx,dz)>1e-6?Math.atan2(dx,dz):state.checkpointYaw;
+    state.pitch=0;state.bank=0;state.speed=180;
+    state.missedGate=false;state.warning=false;
+    state.message=message;
+  }
+  // Explicit player choice: retry the current leg for the same penalty as a crash.
+  function returnToCheckpoint(state,level,terrain) {
+    if (state.mode!=='flying'||state.recovery>0||state.gate>=level.gates.length) return false;
+    relocate(state,level,terrain,'Checkpoint return • Retry the current ring');
+    return true;
   }
   function step(state, input, dt, level, terrain) {
     if (state.mode!=='flying') return state;
@@ -100,21 +127,8 @@
     state.warning=clearance<85;
     const outside=Math.abs(state.pos[0])>level.limit || Math.abs(state.pos[2])>level.limit;
     if (clearance<12 || outside) {
-      if (state.recovery<=0) {
-        state.recoveries++;
-        state.shield=Math.max(.25,state.shield-.18);
-        state.score=Math.max(0,state.score-100);
-        state.recovery=2.5;
-      }
-      // Recovery always relocates to stable route progress, even during grace.
       // Grace prevents repeated deductions, not terrain or boundary penetration.
-      state.pos=state.checkpoint.slice();
-      state.pos[1]=Math.max(state.pos[1]+38,terrain(state.pos[0],state.pos[2])+180);
-      const next=level.gates[state.gate];
-      const dx=next?next.pos[0]-state.pos[0]:0,dz=next?next.pos[2]-state.pos[2]:0;
-      state.yaw=Math.hypot(dx,dz)>1e-6?Math.atan2(dx,dz):state.checkpointYaw;
-      state.pitch=0;state.bank=0;state.speed=180;
-      state.message='Flight assist • Safe recovery';state.warning=false;
+      relocate(state,level,terrain,'Flight assist • Safe recovery');
       return state; // A relocation never counts as a gate crossing.
     }
     approachGate(state,level,prev);
@@ -181,5 +195,5 @@
     for(const [kx,kz,a,w] of waves){const p=x*kx+z*kz+w*t;y+=a*Math.sin(p);nx+=a*kx*Math.cos(p);nz+=a*kz*Math.cos(p);}
     return {height:y,normal:norm([-nx,1,-nz])};
   }
-  return {PI,TAU,clamp,mix,smooth,ease,dot,add,sub,mul,cross,length,norm,wrap,flightBasis,createFlight,resetFlight,step,expeditionSummary,validExpeditionRecord,recordExpedition,routeDirection,rng,hash,noise,fbm,waveSpectrum,waveAt};
+  return {PI,TAU,clamp,mix,smooth,ease,dot,add,sub,mul,cross,length,norm,wrap,flightBasis,createFlight,resetFlight,step,returnToCheckpoint,expeditionSummary,validExpeditionRecord,recordExpedition,routeDirection,rng,hash,noise,fbm,waveSpectrum,waveAt};
 });
