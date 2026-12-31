@@ -113,4 +113,13 @@ check('fictional detailed aerodynamic-form model and gate geometry valid',()=>{
  const z=[];for(let i=2;i<j.vertices.length;i+=12)z.push(j.vertices[i]);
  assert(Math.max(...z)>25&&Math.min(...z)<-16);
 });
+check('rendered route states have distinct palette but identical ring geometry',()=>{
+ const meshes=['active','upcoming','missed'].map(style=>W.torus(155,5.3,48,8,style));
+ meshes.forEach(meshOK);
+ const tuple=(m)=>Array.from(m.vertices),a=tuple(meshes[0]),b=tuple(meshes[1]),c=tuple(meshes[2]);
+ for(let i=0;i<a.length;i++)if(i%12<6||i%12>8){assert.equal(a[i],b[i]);assert.equal(a[i],c[i]);}
+ assert.deepEqual(meshes[0].indices,meshes[1].indices);assert.deepEqual(meshes[0].indices,meshes[2].indices);
+ assert(a.some((v,i)=>i%12>=6&&i%12<=8&&v!==b[i]));assert(a.some((v,i)=>i%12>=6&&i%12<=8&&v!==c[i]));
+ assert(a.filter((v,i)=>i%12===6&&v>.9).length>0,'active luminous collars');
+});
 console.log(checks+' focused checks passed');

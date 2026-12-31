@@ -186,14 +186,18 @@
     for(let z=-4300;z<4300;z+=75)for(let x of [-570,-1140,570,1140])roads.box(x,27,z,2.5,.8,22,[.73,.66,.42],1,.85);
     return {mesh:B.mesh(),roads:roads.mesh(),count:buildings};
   }
-  function torus(radius=140,tube=4.2,segments=48,sides=8){
+  function torus(radius=140,tube=4.2,segments=48,sides=8,style='default'){
     const b=new Builder();
     for(let j=0;j<segments;j++){
       const a=j*2*Math.PI/segments,A=(j+1)*2*Math.PI/segments;
+      // Identical aperture and geometry in all states; color/collars are visual only.
+      const collar=j%Math.max(1,Math.round(segments/8))===0;
+      const color=style==='active'?(collar?[1,.75,.33]:[.17,.85,.94]):
+        style==='upcoming'?[.10,.31,.44]:style==='missed'?(collar?[1,.88,.55]:[.92,.43,.12]):[.17,.85,.94];
       for(let i=0;i<sides;i++){
         const v=i*2*Math.PI/sides,V=(i+1)*2*Math.PI/sides;
         const p=(s,t)=>[(radius+tube*Math.cos(t))*Math.cos(s),(radius+tube*Math.cos(t))*Math.sin(s),tube*Math.sin(t)];
-        b.quad(p(a,v),p(A,v),p(A,V),p(a,V),[.17,.85,.94],4,.3,.04);
+        b.quad(p(a,v),p(A,v),p(A,V),p(a,V),color,4,.3,.04);
       }
     }
     return b.mesh();

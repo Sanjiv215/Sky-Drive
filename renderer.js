@@ -144,7 +144,7 @@
       this.sky=program(g,SCREEN_V,SKY_F);this.opaque=program(g,OPAQUE_V,OPAQUE_F);
       this.ocean=program(g,WATER_V,WATER_F);this.post=program(g,SCREEN_V,POST_F);this.pProgram=program(g,PARTICLE_V,PARTICLE_F);
       this.emptyVAO=g.createVertexArray();this.jet=new GLMesh(g,W.jet());
-      this.gate=new GLMesh(g,W.torus(155,5.3));this.carBuilder=new W.Builder();this.carBuilder.box(0,0,0,9,5.5,19,[.73,.35,.24],1,.33,.28);
+      this.gates={active:new GLMesh(g,W.torus(155,5.3,48,8,'active')),upcoming:new GLMesh(g,W.torus(155,5.3,48,8,'upcoming')),missed:new GLMesh(g,W.torus(155,5.3,48,8,'missed'))};this.carBuilder=new W.Builder();this.carBuilder.box(0,0,0,9,5.5,19,[.73,.35,.24],1,.33,.28);
       this.carBuilder.box(0,5.5,-1,8.3,2.8,10,[.16,.27,.31],1,.23,.48);this.car=new GLMesh(g,this.carBuilder.mesh());
       this.pVAO=g.createVertexArray();this.pBuffer=g.createBuffer();g.bindVertexArray(this.pVAO);g.bindBuffer(g.ARRAY_BUFFER,this.pBuffer);
       [[0,3,0],[1,4,12],[2,1,28]].forEach(([a,n,o])=>{g.enableVertexAttribArray(a);g.vertexAttribPointer(a,n,g.FLOAT,false,32,o);});g.bindVertexArray(null);
@@ -242,7 +242,8 @@
       if(!preview){
         for(let i=state.gate;i<Math.min(L.gates.length,state.gate+3);i++){
           const G=L.gates[i],before=i===0?L.spawn:L.gates[i-1].pos,forward=norm([G.pos[0]-before[0],0,G.pos[2]-before[2]]),right=norm(cross([0,1,0],forward));
-          uniform(g,this.opaque,'uModel',model(G.pos,right,[0,1,0],forward,G.radius/155));this.gate.draw();
+          uniform(g,this.opaque,'uModel',model(G.pos,right,[0,1,0],forward,G.radius/155));
+          this.gates[i!==state.gate?'upcoming':state.missedGate?'missed':'active'].draw();
         }
       }
       // Copy opaque color and depth to a distinct water-composite FBO, allowing safe SSR texture sampling.
