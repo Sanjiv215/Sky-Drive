@@ -12,7 +12,11 @@ python3 -m http.server 8787 --bind 127.0.0.1
 
 Open http://127.0.0.1:8787/ and select a route. The fallback local server is optional and must stay local.
 
-Controls: W/S or Up/Down to pitch; A/D or Left/Right to turn and bank; R/F or +/- to adjust thrust; Shift or Space to boost; C cycles cinematic chase, wide chase and nose camera; Escape pauses. Touch buttons support pitch, turn, boost and pause. Supported controllers use the left stick, A for boost, triggers for throttle. A physical controller has not yet been tested. Flight assist recovers from terrain contact or reaching the world boundary, deducts some points, and preserves cleared gates.
+Controls: W/S or Up/Down to pitch; A/D or Left/Right to turn and bank; R/F or +/- to adjust thrust; Shift or Space to boost (six-second reserve, recharge by releasing); C cycles cinematic chase, wide chase and nose camera; X or the Retry ring button returns to the last checkpoint (100-point recovery penalty, no gate awarded); Escape pauses. A missed or behind ring is labeled clearly so you can turn back without restarting. The current ring has luminous amber collars, later rings have a muted blue palette, and a missed ring turns amber; the physical aperture stays identical. Touch buttons support pitch, turn, boost, retry and pause. Supported controllers use the left stick, A for boost, triggers for throttle. A physical controller has not yet been tested. Flight assist recovers from terrain contact or reaching the world boundary, deducts some points, and preserves cleared gates.
+
+## Expedition journal
+
+Only a completed route earns a medal. Bronze is completion; Silver needs at least half the rings near their centers and at most one recovery; Gold needs 80% clean rings and no recovery. The route cards show your local best medal, fastest time and best points. Old V1 scores are labeled legacy because ring scoring changed. Records stay in your browser; no account or server.
 
 ## Worlds
 
@@ -31,6 +35,7 @@ Low Medium High trade off internal resolution, terrain subdivision, procedural f
 
 ~~~sh
 node tests.cjs
+node --test game-entry.test.cjs
 ~~~
 
 The deterministic tests cover route progression, controls, bounded and forgiving physics, timer/pause behavior, reset, all four procedural worlds, geometry, and 30-component wave spectrum. No external assets are copied and all geometry, shaders and colors are authored in the source.

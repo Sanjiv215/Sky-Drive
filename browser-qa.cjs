@@ -22,6 +22,14 @@ const file=pathToFileURL(path.join(process.cwd(),'index.html')).href, out=path.j
  const s1=await page.evaluate(()=>SkyDriveQA.snapshot());
  console.log('FLIGHT',JSON.stringify({before:s0,after:s1}));
  await page.screenshot({path:path.join(out,'02-canyon-flight.png')});
+ const beforeRetry=await page.evaluate(()=>SkyDriveQA.snapshot());
+ await page.keyboard.press('x');
+ await page.waitForFunction(n=>SkyDriveQA.snapshot().recoveries===n+1,beforeRetry.recoveries);
+ const afterRetry=await page.evaluate(()=>SkyDriveQA.snapshot());
+ assert.equal(afterRetry.gate,beforeRetry.gate);assert.equal(afterRetry.score,Math.max(0,beforeRetry.score-100));
+ assert(await page.locator('#checkpoint').isDisabled());
+ console.log('CHECKPOINT_RETRY_PASS',beforeRetry.recoveries,afterRetry.recoveries);
+
  await page.keyboard.press('Escape');await page.waitForFunction(()=>SkyDriveQA.snapshot().mode==='paused');
  const p0=await page.evaluate(()=>SkyDriveQA.snapshot().time);await page.waitForTimeout(600);const p1=await page.evaluate(()=>SkyDriveQA.snapshot().time);
  console.log('PAUSED',p0,p1);assert.equal(p0,p1);assert(s1.yaw!==s0.yaw);assert(s1.speed>s0.speed);
@@ -63,6 +71,13 @@ const file=pathToFileURL(path.join(process.cwd(),'index.html')).href, out=path.j
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  const afterTouch=await mob.evaluate(()=>SkyDriveQA.snapshot().yaw);
  console.log('TOUCH',beforeTouch,afterTouch);assert(Math.abs(afterTouch-beforeTouch)>.02);
+ const buttonRetry=await mob.locator('#checkpoint').boundingBox();assert(buttonRetry.width>0&&buttonRetry.height>=34);
+ const beforeMobileRetry=await mob.evaluate(()=>SkyDriveQA.snapshot());
+ await mob.locator('#checkpoint').click();
+ await mob.waitForFunction(n=>SkyDriveQA.snapshot().recoveries===n+1,beforeMobileRetry.recoveries);
+ const afterMobileRetry=await mob.evaluate(()=>SkyDriveQA.snapshot());assert.equal(afterMobileRetry.gate,beforeMobileRetry.gate);
+ assert(await mob.locator('#checkpoint').isDisabled());console.log('TOUCH_RETRY_PASS');
+
  await mob.close();
  await page.locator('#start').click();await page.waitForTimeout(450);
  const canLose=await page.evaluate(()=>{const gl=document.getElementById('scene').getContext('webgl2');window.__qaLose=gl.getExtension('WEBGL_lose_context');return !!window.__qaLose;});
