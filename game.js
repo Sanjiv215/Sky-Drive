@@ -75,6 +75,13 @@
     if(gpuLost||state.mode!=='paused')return;
     state.mode='flying';ui.dialog.hidden=true;ui.touch.hidden=!('ontouchstart'in window||navigator.maxTouchPoints>0);accumulator=0;closeKeys();ui.scene.focus();
   }
+  function checkpoint(){
+    if(gpuLost||!ui.settings.hidden||!ui.dialog.hidden)return false;
+    if(!C.returnToCheckpoint(state,level,(x,z)=>W.altitude(level,x,z)))return false;
+    closeKeys();accumulator=0;
+    renderer.eye=null;renderer.target=null;renderer.particles=[];
+    updateHUD();ui.scene.focus();return true;
+  }
   function home(){state=C.createFlight(level);state.mode='ready';ui.hud.hidden=true;ui.touch.hidden=true;ui.dialog.hidden=true;ui.settings.hidden=true;ui.menu.hidden=false;closeKeys();renderer.loadLevel(level);createCards();$('start').focus();}
   function nextLevel(){const i=W.LEVELS.findIndex(x=>x.id===level.id);level=W.levelInfo(W.LEVELS[(i+1)%W.LEVELS.length].id);renderer.loadLevel(level);start();}
   function updateSettings(q){
@@ -125,16 +132,19 @@
     $('score').textContent=String(state.score).padStart(4,'0');
     const sec=Math.floor(state.elapsed);$('time').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
     $('warning').hidden=!state.warning;
-    const text=state.recovery>0?'Flight assist • Returning to route':state.boost?'Boost active • Higher speed':state.boostLocked?'Boost reserve empty • Release to recharge':state.message;
+    const text=state.recovery>0?state.message:state.boost?'Boost active • Higher speed':state.boostLocked?'Boost reserve empty • Release to recharge':state.message;
     $('message').textContent=text||'Follow the illuminated route gates';
+    $('checkpoint').disabled=state.mode!=='flying'||state.recovery>0;
     if(state.gate<level.gates.length){
       const dir=C.routeDirection(state,level.gates[state.gate]),plot=renderer.project(level.gates[state.gate].pos),marker=$('routeIndicator');
       marker.hidden=false;const side=dir.side;const up=dir.vertical;
+      const behind=dir.ahead<-.05, missed=state.missedGate;
+      marker.classList.toggle('is-behind',behind);marker.classList.toggle('is-missed',missed);
       const xx=plot.w>0?C.clamp(plot.x,.16,.84):side>0?.84:.16;
       const yy=plot.w>0?C.clamp(plot.y,.19,.76):C.clamp(.48-up*.35,.19,.76);
       marker.style.left=(xx*100)+'%';marker.style.top=(yy*100)+'%';
-      marker.querySelector('span').textContent=plot.visible?'◇':side>0?'›':side<0?'‹':'◇';
-      $('gateDistance').textContent='Gate '+String(state.gate+1).padStart(2,'0')+' • '+Math.round(dir.range)+' u';
+      marker.querySelector('span').textContent=behind?(Math.abs(side)<.08?'↶':side>0?'›':'‹'):plot.visible?'◇':side>0?'›':side<0?'‹':'◇';
+      $('gateDistance').textContent=(behind?'Ring behind':missed?'Ring missed':'Gate '+String(state.gate+1).padStart(2,'0'))+' • '+Math.round(dir.range)+' u';
     }else $('routeIndicator').hidden=true;
     if(renderer.stats.resolution)$('fps').textContent=quality[0].toUpperCase()+quality.substring(1)+' · '+Math.round(visualFPS||0)+' FPS';
   }
@@ -185,10 +195,11 @@
     // Leave native button activation, slider/select controls and links intact.
     // Escape still operates the current game dialog.
     if(e.code!=='Escape'&&e.target?.closest?.('button,a,input,select,textarea,[contenteditable=true]'))return;
-    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Escape'].includes(e.code))e.preventDefault();
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Escape','KeyX'].includes(e.code))e.preventDefault();
     if(!e.repeat){
       if(e.code==='Escape'){if(!ui.settings.hidden)closeSettings();else if(state.mode==='flying')pause();else if(state.mode==='paused')resume();}
       if(e.code==='KeyC')toggleCamera();
+      if(e.code==='KeyX'&&checkpoint())return;
       if(e.code==='Enter'&&state.mode==='ready'&&ui.settings.hidden)start();
     }
     key.add(e.code);
@@ -205,6 +216,7 @@
     b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('lostpointercapture',stop);
   });
   $('start').onclick=start;$('resume').onclick=resume;$('restart').onclick=start;$('home').onclick=home;$('nextLevel').onclick=nextLevel;
+  $('checkpoint').onclick=checkpoint;
   $('touchPause').onclick=pause;$('settingsBtn').onclick=()=>ui.settings.hidden?openSettings():closeSettings();
   $('settingsClose').onclick=closeSettings;$('graphics').onchange=e=>updateSettings(e.target.value);
   $('settingsGraphics').onchange=e=>updateSettings(e.target.value);$('cameraSelect').onchange=e=>{camera=e.target.value;setSelect();save();};
@@ -213,7 +225,7 @@
   // Read-only QA state for local deterministic browser checks.
   Object.defineProperty(window,'SkyDriveQA',{value:Object.freeze({
     snapshot:()=>({version:'1.0.0',level:level.id,mode:state.mode,position:state.pos.slice(),yaw:state.yaw,pitch:state.pitch,
-      bank:state.bank,speed:state.speed,time:state.elapsed,gate:state.gate,score:state.score,cleanGates:state.cleanGates,journal:JSON.parse(JSON.stringify(journal)),boost:state.boost,boostCharge:state.boostCharge,boostLocked:state.boostLocked,quality,camera,
+      bank:state.bank,speed:state.speed,time:state.elapsed,gate:state.gate,score:state.score,cleanGates:state.cleanGates,recoveries:state.recoveries,missedGate:state.missedGate,journal:JSON.parse(JSON.stringify(journal)),boost:state.boost,boostCharge:state.boostCharge,boostLocked:state.boostLocked,quality,camera,
       fps:visualFPS,water:level.water,clouds:level.clouds,gamepadPresent,gamepadMode,
       graphicsLost:gpuLost,graphics:JSON.parse(JSON.stringify(renderer.stats))})
   })});

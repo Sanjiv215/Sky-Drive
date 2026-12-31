@@ -100,3 +100,16 @@ kbd{display:inline-block;min-width:18px;border:1px solid var(--line);text-align:
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .boost-reserve{margin-top:7px;display:grid;gap:3px}.boost-reserve label{display:flex;justify-content:space-between;gap:8px}.boost-reserve meter{display:block;width:100%;height:7px;accent-color:var(--sand)}
+
+/* Distinct navigation states: contrast + text, never color alone. */
+.gate-marker{gap:3px;filter:drop-shadow(0 3px 5px #07111b);font-variant-numeric:tabular-nums}
+.gate-marker>span{display:grid;place-items:center;line-height:1;width:38px;height:38px;border:1px solid #a8e5ef;border-radius:50%;background:rgba(5,24,37,.64)}
+.gate-marker small{border:1px solid rgba(182,240,249,.48);font-weight:650;background:rgba(3,24,35,.86);padding:5px 8px}
+.gate-marker.is-behind,.gate-marker.is-missed{color:#ffd4a0;text-shadow:none}
+.gate-marker.is-behind>span,.gate-marker.is-missed>span{border-color:#ffd4a0;background:rgba(68,32,10,.82)}
+.gate-marker.is-behind small,.gate-marker.is-missed small{border-color:#ffd4a0;color:#ffe6c7;background:rgba(68,32,10,.88)}
+.checkpoint{pointer-events:auto;font-size:11px;padding:6px 10px;min-height:32px;line-height:1.1;border-color:rgba(255,188,121,.65);color:#ffdaae;background:rgba(10,24,38,.9);white-space:nowrap;text-shadow:none}
+.checkpoint:disabled{opacity:.48;cursor:default}
+.checkpoint:disabled:hover{color:#ffdaae;border-color:rgba(255,188,121,.65)}
+@media(max-width:660px) and (orientation:portrait){.checkpoint{min-height:34px;padding:5px 6px;font-size:10px}.gate-marker>span{width:32px;height:32px;font-size:24px}.gate-marker small{font-size:10px}.mission-progress strong{max-width:100%;overflow-wrap:anywhere}}
+@media(max-height:530px) and (orientation:landscape){.checkpoint{min-height:25px;padding:4px 7px;font-size:10px}.gate-marker>span{width:30px;height:30px;font-size:22px}}

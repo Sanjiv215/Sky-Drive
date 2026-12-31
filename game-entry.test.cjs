@@ -72,3 +72,16 @@ test('valid local journal record renders while malformed and legacy records stay
  const records=x.snapshot().journal;assert.deepEqual(Object.keys(records),['canyon']);
  const cards=x.$('levelCards').children;assert.match(cards[0].children[2].textContent,/Gold.*0:32.*1000/);assert.match(cards[1].children[2].textContent,/Legacy best 123/);assert.match(cards[2].children[2].textContent,/Uncompleted/);
 });
+
+test('checkpoint retry shortcut and button preserve progress and reject repeat during cooldown',()=>{
+ const x=boot();x.$('start').onclick();x.tick(35);
+ const before=x.snapshot();assert.equal(before.recoveries,0);assert.equal(before.gate,0);
+ assert(x.dispatch('keydown',{code:'KeyX'}).prevented);assert.equal(x.snapshot().recoveries,1);
+ assert.equal(x.snapshot().gate,before.gate);assert.equal(x.snapshot().time,before.time);assert(x.$('checkpoint').disabled);
+ assert.equal(x.doc.activeElement,x.$('scene'));assert.match(x.$('message').textContent,/Checkpoint return/);
+ x.$('checkpoint').onclick();assert.equal(x.snapshot().recoveries,1);
+ x.dispatch('keyup',{code:'KeyX'});x.tick(180);assert(!x.$('checkpoint').disabled);
+ x.$('checkpoint').focus();assert(!x.dispatch('keydown',{code:'Space'}).prevented);
+ x.$('checkpoint').onclick();assert.equal(x.snapshot().recoveries,2);
+ x.dispatch('keydown',{code:'Escape'});x.$('checkpoint').onclick();assert.equal(x.snapshot().recoveries,2);
+});
