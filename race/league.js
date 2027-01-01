@@ -23,7 +23,7 @@
       const proximity=1-clamp(Math.abs(r.lane-ideal)/1.45,0,1);
       r.drafting=draft(s,r);
       const wantsBoost=i?(r.charge>24&&Math.sin(s.time*.86+i*2.1)>.55):!!input.boost;
-      if(!wantsBoost||r.charge>=22)r.exhausted=false; if(r.charge<=.01)r.exhausted=true; r.boosting=wantsBoost&&!r.exhausted;
+      if(r.charge>=22)r.exhausted=false; if(r.charge<=.01)r.exhausted=true; r.boosting=wantsBoost&&!r.exhausted;
       r.charge=clamp(r.charge+(r.boosting?-27:3.5+proximity*4+(r.drafting?11:0))*dt,0,100);
       const base=i?[0,143,146,140,144][i]:151;
       const target=base+proximity*34+(r.boosting?53:0)+(r.drafting?9:0);
