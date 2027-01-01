@@ -17,6 +17,7 @@
   const length = a=>Math.hypot(...a);
   const norm = a=>{const l=length(a);return l>1e-9?mul(a,1/l):[0,0,0];};
   const wrap = a=>((a+PI)%TAU+TAU)%TAU-PI;
+  const headingDegrees = radians=>((Math.round(radians*180/PI)%360)+360)%360;
   const FORWARD = [0,0,1];
   function flightBasis(yaw,pitch,bank) {
     const f=norm([Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)]);
@@ -133,5 +134,5 @@
     for(const [kx,kz,a,w] of waves){const p=x*kx+z*kz+w*t;y+=a*Math.sin(p);nx+=a*kx*Math.cos(p);nz+=a*kz*Math.cos(p);}
     return {height:y,normal:norm([-nx,1,-nz])};
   }
-  return {PI,TAU,clamp,mix,smooth,ease,dot,add,sub,mul,cross,length,norm,wrap,flightBasis,createFlight,resetFlight,step,routeDirection,rng,hash,noise,fbm,waveSpectrum,waveAt};
+  return {PI,TAU,clamp,mix,smooth,ease,dot,add,sub,mul,cross,length,norm,wrap,headingDegrees,flightBasis,createFlight,resetFlight,step,routeDirection,rng,hash,noise,fbm,waveSpectrum,waveAt};
 });

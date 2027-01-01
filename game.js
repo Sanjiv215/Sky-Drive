@@ -104,7 +104,7 @@
   function updateHUD(){
     $('speed').textContent=Math.round(state.speed);
     $('altitude').textContent=Math.round(state.pos[1]);
-    $('heading').textContent=String(Math.round(((state.yaw*180/Math.PI)%360+360)%360)).padStart(3,'0')+'°';
+    $('heading').textContent=String(C.headingDegrees(state.yaw)).padStart(3,'0')+'°';
     $('throttlePct').textContent=Math.round(state.throttle*100)+'%';
     $('throttleSlider').value=Math.round(state.throttle*100);
     $('throttleFill').style.width=(state.throttle*100)+'%';

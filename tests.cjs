@@ -61,4 +61,7 @@ check('fictional detailed aerodynamic-form model and gate geometry valid',()=>{
  const z=[];for(let i=2;i<j.vertices.length;i+=12)z.push(j.vertices[i]);
  assert(Math.max(...z)>25&&Math.min(...z)<-16);
 });
-console.log(checks+'/10 focused checks passed');
+check('compass heading wraps cleanly across north',()=>{
+ for(const [degrees,expected] of [[0,0],[359.49,359],[359.8,0],[-.2,0],[-90,270],[720,0],[450,90]])assert.equal(C.headingDegrees(degrees*Math.PI/180),expected);
+});
+console.log(checks+'/11 focused checks passed');
