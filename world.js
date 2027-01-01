@@ -6,10 +6,10 @@
   const {clamp,mix,smooth,fbm,rng,add,sub,mul,cross,norm}=C;
   const LEVELS=[
     {id:'canyon',name:'Crimson Divide',tag:'01 / High desert',description:'Cut through the sandstone gorge and clear six gates as the sun sinks.',seed:1407,
-      spawn:[0,350,-4300],yaw:.04,limit:11200,ceiling:2900,sun:[-.58,.31,.75],sunColor:[1,.71,.42],sky:[.19,.39,.62],fog:[.66,.48,.39],fogRate:.000105,clouds:.27,cloudBase:1200,cloudTop:2150,water:false,
+      spawn:[0,350,-4300],yaw:.04,limit:11200,ceiling:2900,sun:[-.58,.46,.68],sunColor:[1,.84,.66],sky:[.19,.39,.57],fog:[.66,.61,.53],fogRate:.000082,clouds:.22,cloudBase:1200,cloudTop:2150,water:false,
       route:[[70,0,-3600],[220,0,-2500],[90,0,-1350],[-220,0,-150],[-340,0,1100],[-50,0,2400]]},
     {id:'coast',name:'Cerulean Passage',tag:'02 / Island chain',description:'Skim the endless ocean, banking past wooded headlands and sea stacks.',seed:3782,
-      spawn:[-1550,300,-4450],yaw:.08,limit:11300,ceiling:3000,sun:[-.61,.48,.62],sunColor:[1,.94,.81],sky:[.15,.43,.65],fog:[.53,.72,.79],fogRate:.000069,clouds:.43,cloudBase:1050,cloudTop:2000,water:true,
+      spawn:[-1550,300,-4450],yaw:.08,limit:11300,ceiling:3000,sun:[-.61,.48,.62],sunColor:[1,.96,.84],sky:[.19,.43,.58],fog:[.61,.73,.73],fogRate:.000069,clouds:.43,cloudBase:1050,cloudTop:2000,water:true,
       route:[[-1500,0,-3580],[-1270,0,-2500],[-700,0,-1350],[-120,0,-200],[650,0,980],[1100,0,2450]]},
     {id:'storm',name:'Thunder Crown',tag:'03 / Mountain storm',description:'Climb into a layered storm and trace a serpentine ridge route.',seed:7341,
       spawn:[-680,860,-4450],yaw:.08,limit:11200,ceiling:3600,sun:[.42,.33,.84],sunColor:[.79,.83,1],sky:[.15,.26,.42],fog:[.34,.42,.54],fogRate:.000094,clouds:.82,cloudBase:620,cloudTop:2000,water:false,
@@ -95,11 +95,12 @@
       const N=norm([-dx,1,-dz]),slope=1-N[1],variation=fbm(coordinates[i]*.001,coordinates[j]*.001,level.seed,3);
       let col;
       if(level.id==='canyon'){
-        const rock=mix(.62,.83,variation),bands=.92+.08*Math.sin(y*.036+i*.08+variation*4.2);
-        col=[rock*bands,rock*.5*bands,rock*.29*bands];
-        if(y<170)col=col.map((v,k)=>mix(v,[.65,.48,.3][k],.45));
+        const strata=smooth(-.3,.6,Math.sin(y*.026+coordinates[j]*.0024+variation*3.8));
+        const pale=[.72,.59,.45],rust=[.46,.32,.23];
+        col=pale.map((v,k)=>mix(rust[k],v,.25+.55*variation+.2*strata));
+        if(y<170)col=col.map((v,k)=>mix(v,[.64,.52,.37][k],.65));
       }else if(level.id==='coast'){
-        col=y<20?[.63,.55,.36]:[.18+.15*variation,.31+.24*variation,.13+.11*variation];
+        col=y<20?[.72,.65,.48]:[.21+.13*variation,.31+.16*variation,.19+.10*variation];
         if(slope>.32)col=col.map((v,k)=>mix(v,[.47,.46,.39][k],smooth(.32,.85,slope)));
       }else if(level.id==='storm'){
         col=[.30+.12*variation,.34+.1*variation,.31+.1*variation];
@@ -120,7 +121,16 @@
       const y=terrain(level,x,z),h=22+random()*40;
       const slope=Math.abs(terrain(level,x+20,z)-y)+Math.abs(terrain(level,x,z+20)-y);
       if(y<38||slope>40||level.id==='canyon'&&Math.abs(x-canyonCenter(z))<320||level.id==='storm'&&y>1180||level.id==='city')continue;
-      if(level.id==='canyon'&&random()>.22)continue;
+      if(level.id==='canyon'){
+        if(random()>.3)continue;
+        // Sparse, low desert boulders and scrub, rather than tall cone pines.
+        const r=7+random()*13,shade=.83+random()*.19;
+        const tint=[.42*shade,.34*shade,.26*shade];
+        B.cone(x,y,z,r*.78,r*.36,tint,7,1,.95,0,r*.38);
+        B.cone(x+r*.65,y,z-r*.18,r*.48,r*.23,mul(tint,.86),6,1,.95,0,r*.22);
+        if(random()>.65)B.cone(x-r*.15,y,z+r*.4,r*.45,r*.47,[.27,.30,.22],5,1,.95,0,r*.15);
+        made++;continue;
+      }
       const shadow=.75+random()*.25;
       B.cone(x,y,z,h*.065,h*.38,[.23,.15,.09],6,1,.92,0,h*.04);
       const distance=Math.min(...level.gates.map(g=>Math.hypot(x-g.pos[0],z-g.pos[2])),Math.hypot(x-level.spawn[0],z-level.spawn[2]));
@@ -199,7 +209,7 @@
     return b.mesh();
   }
   function jet(){
-    const B=new Builder(),segments=36,skin=[.36,.42,.46],dark=[.12,.16,.19],paint=[.063,.10,.15],accent=[.94,.37,.10];
+    const B=new Builder(),segments=36,skin=[.78,.79,.72],dark=[.14,.20,.21],paint=[.045,.16,.19],accent=[.78,.45,.16];
     function lathe(rings,col,m=1,rough=.34,metal=.7){
       const start=B.v.length/12;
       const p=(r,t)=>[r[3]+Math.cos(t)*r[1],r[4]+Math.sin(t)*r[2],r[0]];
@@ -216,7 +226,7 @@
       }
     }
     const body=[[-17,.1,.1,0,0],[-16,3.1,2.8,0,0],[-12,4.1,3.2,0,0],[-5,4.7,3.5,0,0],[2,4.9,3.2,0,.05],[9,4.3,2.8,0,.2],[15,3.25,2.2,0,.25],[23,1.65,1.35,0,.05],[30,.06,.06,0,0]];
-    lathe(body,skin,2,.29,.74);
+    lathe(body,skin,2,.32,.30);
     lathe([[12,2.55,.6,0,2.1],[10,3.1,1.1,0,2.55],[7,3.45,1.95,0,2.7],[3,3.2,1.62,0,2.8],[-1,2.32,.62,0,2.1]],paint,1,.08,.72);
     // Upper canopy glare ridge and trim, deliberately fictional proportions.
     lathe([[12,2.64,.07,0,2.05],[8,3.54,.12,0,2.7],[2,3.34,.10,0,2.67],[-1,2.45,.07,0,2.10]],dark,1,.22,.55);
@@ -226,14 +236,14 @@
       for(let i=0;i<p.length;i++)B.quad(p[i],q[i],q[(i+1)%p.length],p[(i+1)%p.length],dark,1,.43,.6);
     }
     for(const side of [-1,1]){
-      wing(side,[[3.9,-.1,10],[10.6,-.27,3],[24.6,-1.05,-8.9],[25.6,-1.05,-11.9],[13.8,-.5,-11.4],[4,-.2,-8.2]],skin);
+      wing(side,[[3.9,-.1,10],[10.6,-.27,3],[22.6,-.94,-7.1],[25.2,-1.05,-9.2],[25.6,-1.05,-11.2],[23.6,-.96,-11.9],[13.8,-.5,-11.4],[4,-.2,-8.2]],skin);
       wing(side,[[3.4,.5,-9],[9.8,.6,-13],[15.4,.9,-19],[7.2,.65,-20.3],[3.5,.4,-17]],mul(skin,.87));
       wing(side,[[17.6,-.55,-5.6],[21.8,-.72,-7.3],[24.2,-.76,-9.1],[23.6,-.76,-10.25],[20.6,-.60,-8.8]],accent);
       const sx=side*3.6;
       B.quad([sx,1.2,-4.4],[side*5.1,9.7,-13.3],[side*5.8,10.6,-17.2],[side*3.1,1.5,-16.1],mul(skin,.88),2,.32,.66);
       B.quad([side*5.0,7.65,-12.0],[side*5.1,9.7,-13.3],[side*5.8,10.6,-17.2],[side*5.6,8.65,-16.7],accent,1,.34,.21);
       lathe([[-15,1.9,1.8,side*2.15,-.4],[-17.9,1.84,1.75,side*2.15,-.4],[-18.3,1.75,1.6,side*2.15,-.4]],dark,1,.35,.8);
-      lathe([[-18.4,1.2,1.1,side*2.15,-.4],[-18.45,0,0,side*2.15,-.4]],[.72,.27,.05],4,.25,.2);
+      lathe([[-18.4,1.2,1.1,side*2.15,-.4],[-18.45,0,0,side*2.15,-.4]],[.34,.37,.34],1,.48,.46);
       // Stylized side panels, no external stores or weapons.
       lathe([[11,1.02,.62,side*3.8,-.65],[8.9,1.23,.85,side*3.8,-.65],[2,1.44,.98,side*3.9,-.65],[-9,1.15,.86,side*3.8,-.65]],mul(skin,.7),2,.34,.48);
       B.box(side*2.4,-3.1,3,1.1,.55,8.4,[.22,.27,.31],2,.31,.76);

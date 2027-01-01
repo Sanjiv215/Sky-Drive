@@ -1,0 +1,90 @@
+/* Flight Atlas: editorial cream paper, sun-baked ochre and petrol-blue
+   instrument enamel. CSS is original and local; the running scene remains real. */
+:root{--sky:#17373d;--ice:#f8efd9;--sea:#c1c8b9;--sand:#e8b65e;--line:#82958a66;--panel:#18383e;--paper:#eee6d1;--ink:#193b42;--ochre:#a96520;--petrol:#1b3b43;--metal:#e6d5b6;--instrument:#17353dea}
+html,body{background:var(--sky);color:var(--ice)}
+button,select{border-radius:1px;background:var(--petrol);color:var(--ice);border-color:#8ea5a377}
+button.primary{background:var(--ochre);color:#fff8e7;border-radius:1px;min-height:50px;box-shadow:none}
+button.primary:hover{background:#86511b;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e8b65e;outline-offset:3px}
+#vignette{background:radial-gradient(ellipse at 50% 46%,transparent 66%,#17292e45 100%)}
+.topline{padding:13px 30px;align-items:center;background:#17373df2;border-bottom:1px solid #b4a38680;pointer-events:none}
+.brand{letter-spacing:.16em;font-size:14px;color:#fff0cf}
+.brand-mark{background:linear-gradient(150deg,#e5b45b 46%,transparent 47%),linear-gradient(30deg,transparent 42%,#fff0cf 43%);filter:none}
+.version{letter-spacing:.1em;font:10px ui-monospace,monospace;color:#c1c8b9}
+.top-right{font:11px ui-monospace,monospace;color:#e1d7bf}
+.top-right button{padding:7px 12px;border:1px solid #c1c8b977;letter-spacing:.08em;text-transform:uppercase}
+.screen{align-items:flex-end;justify-content:space-between;padding:7.8vh 5vw 5vh;gap:4vw;background:transparent}
+.menu-inner{flex:0 1 610px;max-width:610px;padding:24px 30px 26px;background:var(--paper);color:var(--ink);border-top:5px solid var(--ochre);box-shadow:7px 7px 0 #17373d66}
+.flight-stamp{font:700 10px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;color:#695f4e;margin:0 0 18px}
+.flight-stamp i{width:7px;height:7px;background:var(--ochre);border:0;transform:none;border-radius:50%}
+.flight-stamp span{color:#695f4e}
+.menu-inner .eyebrow{font:700 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:#79511d;margin:0 0 10px}
+.menu-inner h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(3.1rem,6.4vw,6.3rem);font-weight:700;letter-spacing:-.075em;line-height:.9;text-shadow:none;white-space:normal;color:var(--ink);margin:0 0 14px}
+.menu-inner .outline{color:var(--ochre);-webkit-text-stroke:0}
+.subtitle{font-size:15px;line-height:1.45;color:#33484a;margin:0 0 20px;max-width:34rem}
+#start{min-width:210px;max-width:100%;padding:11px 15px;gap:24px}
+#start span{font-size:18px}
+.controls-summary{font:10px ui-monospace,monospace;color:#544f42;line-height:1.6;margin-top:12px}
+.worlds{width:clamp(245px,29vw,335px);padding:18px 18px 16px;background:#17373df2;border:1px solid #aab5a880;border-top:4px solid var(--ochre);box-shadow:5px 5px 0 #1b2f34a0}
+.worlds h2{font:700 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;color:#f3e4c3;margin:0 0 10px}
+.worlds h2 span{color:#d6bb89}
+.level-card{min-height:56px;padding:9px 7px;grid-template-columns:35px 1fr;border-left:3px solid transparent;border-bottom:1px solid #9aab9c55;background:transparent;color:var(--ice);gap:3px 10px}
+.level-card .n{font:12px ui-monospace,monospace;color:#d2c0a1;border-color:#9aab9c55}
+.level-card strong{font-size:16px;font-weight:650}
+.level-card em{color:#c6c8b8;font-size:10px;font-style:normal;letter-spacing:.035em}
+.level-card.active{border-left-color:#e8b65e;background:#e8d9b7;color:#193b42}
+.level-card.active .n,.level-card.active em{color:#79511d;border-color:#9d845d88}
+.level-card.active:hover{color:#193b42}
+.level-card:hover{border-bottom-color:#e4be84}
+.quality{font:11px ui-monospace,monospace;color:#f2e5c8;padding-top:14px}
+.quality select{padding:7px 8px;font:11px ui-monospace,monospace}
+.flightHUD{text-shadow:none}
+.flight-top{left:4vw;right:4vw;top:72px}
+.route-info,.score-info{background:var(--instrument);padding:10px 14px;border-top:2px solid #b7a27d}
+.flightHUD small,.flightHUD label{font:11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.055em;color:#d5cfba}
+.route-info b,.score-info b{font-size:19px;color:#f9edcf}
+.compass{top:0;background:var(--instrument);padding:8px 16px 18px;border:1px solid #a2ae9e80;color:#f2e5bd;font:10px ui-monospace,monospace;min-width:198px}
+.compass i{bottom:1px;border:1px solid #223e46;background:#e7b95e}
+.compass b{top:25px;background:#17373d;color:#f5d88c;padding:1px 5px;font:700 13px ui-monospace,monospace}
+.side-instrument{top:47%;padding:10px 13px;background:var(--instrument);border-top:1px solid #b7a27d;color:#f9edcf;min-width:114px}
+.side-instrument.left{left:3vw;border-right:3px solid #e3bb72}
+.side-instrument.right{right:3vw;border-left:3px solid #e3bb72}
+.side-instrument strong{font:700 38px ui-monospace,monospace;letter-spacing:-.06em}
+.side-instrument span{font:10px ui-monospace,monospace;color:#c6c9ae}
+.tape{display:none}
+.reticle{opacity:1;gap:16px}
+.reticle i{border-color:#f7dca6;box-shadow:0 1px 1px #142d32;width:28px}
+.reticle span{background:#f4d488;box-shadow:0 0 0 1px #16343c}
+.gate-marker{color:#ffdb8a;font-size:28px;text-shadow:1px 1px 1px #102d35,-1px -1px #102d35}
+.gate-marker>span{border:1px solid #fbd17b;background:#18383ebd;border-radius:2px;min-width:27px;height:28px;text-align:center;line-height:24px}
+.gate-marker small{font:700 11px ui-monospace,monospace;color:#f9eac7;background:#17373ded;border:1px solid #c5a46c;padding:5px 7px;margin-top:3px;border-radius:0}
+.warning{background:#5a2b1aee;border-color:#ffc06f;color:#ffe8b0;text-shadow:none}
+.flight-bottom{background:#17373dee;padding:10px 15px 11px;bottom:42px;border:1px solid #b0a88d66;border-top:2px solid #d4b678;left:4vw;right:4vw;gap:12px}
+.throttle{width:min(23vw,190px)}.throttle label{color:#f3e5c9}.throttle input{accent-color:#e7b95e}
+.throttle-bar{background:#496064}.throttle-bar i{background:#e5b965}
+.mission-progress strong{color:#f1e3c3;font-size:12px}
+.pips span{background:#80918d66;height:6px}.pips span.on{background:#e7b95e;box-shadow:none}
+.time b{font:700 21px ui-monospace,monospace;color:#f4e7c6}
+.keyhint{font:10px ui-monospace,monospace;color:#e4ddc7;bottom:10px;text-shadow:1px 1px #142e3a}
+kbd{background:#17373dee;border-color:#aeb3a080;border-radius:1px;color:#eed8ab}
+.touch button{background:#17373dee;color:#fff0cf;border:1px solid #f5d38c99;min-height:44px;border-radius:2px}
+.touch button.active{background:#e2b760;color:#193b42}.touch .boost{background:#935e22}
+.dialog-body{background:var(--paper);color:var(--ink);border-top:6px solid var(--ochre);box-shadow:6px 6px 0 #19353caa}
+.dialog-body .eyebrow{color:#79511d;font:700 11px ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase}
+.dialog h2{font-family:Georgia,serif;letter-spacing:-.045em}
+.dialog p{color:#33484a}
+.settings{background:#17373df5;border-color:#adad8d;border-top:3px solid #e7b95e}
+.settings p{color:#e3d9bb}.settings .fine{color:#d5ccb6}
+@media(max-width:840px){.screen{padding:9vh 4vw 4vh;gap:3vw}.menu-inner{padding:19px 20px}.worlds{width:38vw;padding:12px}.menu-inner h1{font-size:clamp(2.8rem,7vw,5rem)}.flight-top{top:63px}.side-instrument{min-width:92px}.side-instrument strong{font-size:28px}}
+@media(max-width:660px) and (orientation:portrait){
+ .topline{padding:10px 13px}.brand{font-size:12px;letter-spacing:.08em;gap:5px}.brand-mark{width:20px;height:15px}.version{font-size:8px;margin-left:0}.top-right{gap:6px;font-size:9px}.top-right button{font-size:9px;padding:5px 7px}
+ .screen{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:25vh 4vw 20px;gap:14px;overflow-y:auto;overflow-x:hidden}
+ .menu-inner{flex:none;max-width:100%;padding:13px 16px 15px;box-shadow:3px 3px #17373d99}.flight-stamp{font-size:9px;margin:0 0 8px}.menu-inner .eyebrow{font-size:9px;margin-bottom:8px}.menu-inner h1{font-size:clamp(2.6rem,11vw,4.4rem);margin:0 0 8px}.subtitle{font-size:12px;margin:0 0 12px}#start{min-height:43px;font-size:13px;min-width:0;width:100%;padding:8px 11px}.controls-summary{font-size:8px;margin-top:8px}
+ .worlds{width:100%;padding:11px 13px;box-shadow:3px 3px #17373d99}.worlds h2{font-size:10px;margin-bottom:5px}.level-card{min-height:43px;padding:7px 6px;grid-template-columns:28px 1fr}.level-card strong{font-size:13px}.level-card em{font-size:9px}.quality{padding-top:8px;font-size:9px}.quality select{font-size:10px}
+ .flight-top{top:57px;left:3vw;right:3vw}.route-info,.score-info{padding:7px 8px}.route-info b,.score-info b{font-size:14px}.flightHUD small,.flightHUD label{font-size:9px}.compass{top:51px;min-width:0;padding:3px 6px}.compass b{font-size:11px;position:static;background:transparent;transform:none;padding:0}
+ .side-instrument{min-width:0;top:43%;padding:7px 9px}.side-instrument strong{font-size:24px}.side-instrument span{font-size:8px}.side-instrument.left{left:2vw}.side-instrument.right{right:2vw}.gate-marker small{font-size:9px}
+ .flight-bottom{bottom:13px;left:2vw;right:2vw;padding:7px 8px;gap:8px}.throttle{width:24vw}.mission-progress strong{font-size:10px}.pips span{width:12px;height:5px}.time b{font-size:17px}.touch{bottom:17vh;left:3vw;right:3vw}.touch button{min-height:44px;min-width:42px}.touch .boost{min-height:56px;min-width:67px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .topline{padding:7px 13px}.screen{padding:11vh 4vw 3vh;align-items:end;gap:4vw}.menu-inner{padding:10px 16px;margin:0}.menu-inner h1{font-size:clamp(2.2rem,6.5vw,4rem);margin-bottom:8px}.menu-inner .eyebrow{font-size:9px;margin-bottom:7px}.subtitle{font-size:11px;margin-bottom:8px}#start{min-height:36px;padding:7px 11px}.controls-summary{font-size:8px;margin-top:6px}.worlds{padding:8px 12px}.worlds h2{font-size:10px;margin:0 0 4px}.level-card{min-height:32px;padding:4px 5px}.level-card strong{font-size:12px}.level-card em{font-size:8px}.quality{padding-top:5px;font-size:9px}.quality select{padding:3px 6px;font-size:9px}.flight-top{top:47px}.flight-bottom{bottom:7px;padding:6px 9px}.side-instrument{padding:6px 8px}.side-instrument strong{font-size:24px}.touch{bottom:14vh}
+}
