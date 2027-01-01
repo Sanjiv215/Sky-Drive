@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),E=require('./league');let n=0;
+function check(name,fn){fn();console.log('PASS '+name);n++}
+function run(strategy){const s=E.create();s.status='racing';for(let i=0;i<7000&&s.status==='racing';i++){let p=s.racers[0],delta=E.line(p.d)-p.lane;E.step(s,1/60,{left:strategy&&delta<-.03,right:strategy&&delta>.03,boost:strategy===2&&p.charge>22})}return s}
+check('Five fictional pilots start with player fifth',()=>{const s=E.create();assert.equal(E.standings(s)[4],s.racers[0]);assert.equal(s.place,5)});
+check('Ready state never advances',()=>{const s=E.create();const original=JSON.stringify(s);E.step(s,1);assert.equal(JSON.stringify(s),original)});
+check('Race ends after exactly two laps',()=>{let s=run(0);assert.equal(s.status,'finished');assert.equal(s.racers[0].d,E.FINISH);assert.equal(s.laps.length,2);assert.ok(Math.abs(s.laps.reduce((a,b)=>a+b,0)-s.time)<1e-8)});
+check('Steering and boost produce meaningful competitive improvement',()=>{let idle=run(0),apex=run(1),skill=run(2);assert.ok(apex.time<idle.time);assert.ok(skill.time<apex.time);assert.ok(skill.place<idle.place);assert.ok(skill.racers[0].passes>0);console.log({idle:[idle.time,idle.place],apex:[apex.time,apex.place],boost:[skill.time,skill.place]})});
+check('Deterministic rivals cannot teleport or exceed track',()=>{const s=E.create();s.status='racing';for(let i=0;i<4000&&s.status==='racing';i++){let old=s.racers.map(r=>r.d);E.step(s,.016,{right:true,boost:true});for(let j=0;j<5;j++){const r=s.racers[j];assert.ok(r.d>=old[j]&&r.d-old[j]<5&&r.d<=E.FINISH);assert.ok(r.charge>=0&&r.charge<=100);assert.ok(r.lane>=-1&&r.lane<=1);}}});
+check('Reserve exhaustion requires recharge',()=>{const s=E.create();s.status='racing';let p=s.racers[0];p.charge=0;E.step(s,.1,{boost:true});assert.equal(p.boosting,false);assert.ok(p.charge>0);for(let i=0;i<10;i++)E.step(s,.1,{boost:true});assert.equal(p.boosting,false)});
+check('Draft behind a nearby pilot',()=>{let s=E.create();s.status='racing';let p=s.racers[0];s.racers[1].lane=p.lane;E.step(s,.01);assert.equal(p.drafting,true)});
+check('Completed racers remain fixed and rank by finish time',()=>{let s=E.create();s.racers[2].finished=3;s.racers[1].finished=2;assert.equal(E.standings(s)[0],s.racers[1]);s.status='racing';let old=s.racers[1].d;E.step(s,.1);assert.equal(s.racers[1].d,old)});
+check('Progress is bounded at sectors and finish',()=>{assert.deepEqual(E.progress({d:0}),{lap:1,sector:1,total:0});assert.equal(E.progress({d:1001}).sector,2);assert.equal(E.progress({d:4001}).lap,2);assert.equal(E.progress({d:E.FINISH}).total,1)});
+check('Invalid numbers and negative dt do not advance',()=>{let s=E.create();s.status='racing';for(const x of [Infinity,NaN,0,-1])E.step(s,x);assert.equal(s.time,0)});
+console.log(n+' racing checks passed');

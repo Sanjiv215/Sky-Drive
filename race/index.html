@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sky Drive: Sky League</title><link rel="stylesheet" href="race.css"></head>
+<body><main id="shell">
+<canvas id="raceView" aria-label="Original fictional aerial racing course"></canvas>
+<header><a href="../index.html">Sky Drive / Flight Atlas</a><strong>Sky League <small>01 / Cinnabar Circuit</small></strong><button id="pause" type="button" disabled>Pause</button></header>
+<section class="telemetry" aria-label="Race instruments">
+<div class="position"><small>Position</small><b id="place">5<em>/5</em></b></div>
+<div class="lap"><small id="lap">Lap 1 / 2</small><div id="sectors" aria-label="Sector progress"><i></i><i></i><i></i><i></i></div><b id="clock">0:00.0</b></div>
+<div class="speed"><small>Speed</small><b id="speed">000</b><small>arcade units/s</small></div>
+</section>
+<aside id="leaders" aria-label="Racers"></aside>
+<section id="signals"><span id="lineCue">Find the gold racing line</span><div class="boost-label"><span>Boost reserve</span><strong id="energy">65%</strong></div><div class="battery"><i id="charge"></i></div><span id="draft"></span></section>
+<div id="notice" role="status"></div>
+<div id="touch"><button data-key="left" aria-label="Steer left">◀</button><button data-key="right" aria-label="Steer right">▶</button><button data-key="boost" class="turbo">Boost</button></div>
+<section id="panel" class="overlay"><div class="card"><p class="stripe">Sky Drive / Racing series</p><h1 id="title">Chase the lead.</h1><p id="summary">Two laps. Five pilots. A desert air circuit. Stay on the gold racing line to build speed, slipstream behind a rival to recharge, then boost past them.</p><button id="start">Start race</button><a href="../index.html">Return to scenic flight</a><p class="help">A/D or ←/→ steer · Shift or Space boosts · Esc pauses<br>Touch controls appear on small screens. No obstacles or weapons.</p></div></section>
+</main><script src="league.js"></script><script src="race.js"></script></body></html>
