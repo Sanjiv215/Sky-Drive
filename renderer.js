@@ -166,7 +166,10 @@
       releaseTarget(g,this.t0);releaseTarget(g,this.t1);this.t0=createTarget(g,w,h);this.t1=createTarget(g,w,h);
     }
     loadLevel(level){
-      this.level=level;const g=this.gl;
+      this.level=level;
+      // Route changes during context loss are applied by onContextRestored.
+      if(this.lost)return;
+      const g=this.gl;
       this.meshes.forEach(m=>m.dispose());this.meshes=[new GLMesh(g,W.terrainMesh(level,this.params.terrain))];
       if(level.id==='city'){const city=W.city(level);this.meshes.push(new GLMesh(g,city.roads),new GLMesh(g,city.mesh));this.stats.buildings=city.count;this.stats.trees=0;}
       else{const f=W.forest(level,this.params.trees);this.meshes.push(new GLMesh(g,f.mesh));this.stats.trees=f.count;this.stats.buildings=0;}
@@ -175,7 +178,10 @@
     }
     setQuality(q){
       if(!QUALITY[q]||q===this.quality)return;
-      this.quality=q;this.params=QUALITY[q];this.resize(true);
+      this.quality=q;this.params=QUALITY[q];
+      // Keep the selected tier without allocating invalid lost-context resources.
+      if(this.lost)return;
+      this.resize(true);
       if(this.level)this.loadLevel(this.level);
     }
     onContextLost(){this.lost=true;}
