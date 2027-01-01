@@ -7,6 +7,7 @@
   let pausedBySettings=false,settingsPrevious='ready',accumulator=0,last=0,lastDraw=0,running=true,lastHUD=0,fpsStart=0,fpsFrames=0,visualFPS=0;
   let gamepadPresent=false,gamepadMode='Keyboard & touch',gpuLost=false;
   const STORAGE='sky-drive-v100-state';
+  const motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   function loadSaved(){
     try{const s=JSON.parse(localStorage.getItem(STORAGE)||'{}');if(Object.hasOwn(R.QUALITY,s.quality))quality=s.quality;
       if(['chase','wide','nose'].includes(s.camera))camera=s.camera;return s;
@@ -142,7 +143,7 @@
     if(state.mode==='ready'&&ts-lastDraw<32)return;
     if((state.mode==='paused'||state.mode==='complete')&&ts-lastDraw<130)return;
     lastDraw=ts;
-    try{renderer.render(state,Math.min(.066,dt),camera,state.mode==='ready');}
+    try{renderer.render(state,state.mode==='ready'&&motionPreference?.matches?0:Math.min(.066,dt),camera,state.mode==='ready');}
     catch(e){showFatal(e);return;}
     if(!fpsStart)fpsStart=ts;fpsFrames++;
     if(ts-fpsStart>=1200){visualFPS=fpsFrames*1000/(ts-fpsStart);fpsStart=ts;fpsFrames=0;}
