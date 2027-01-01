@@ -21,7 +21,7 @@
   function setSelect(){
     $('graphics').value=quality;$('settingsGraphics').value=quality;$('cameraSelect').value=camera;
   }
-  function createCards(){
+  function createCards(focusedRoute){
     $('levelCards').replaceChildren();
     W.LEVELS.forEach((l,i)=>{
       const b=document.createElement('button');b.className='level-card'+(l.id===level.id?' active':'');b.type='button';b.dataset.level=l.id;
@@ -30,11 +30,12 @@
       const t=document.createElement('strong');t.textContent=l.name;
       const d=document.createElement('em');d.textContent=l.tag.split(' / ')[1]+(best[l.id]?' · Best '+best[l.id]:'');
       b.append(n,t,d);b.onclick=()=>selectLevel(l.id);$('levelCards').append(b);
+      if(l.id===focusedRoute)b.focus({preventScroll:true});
     });
   }
   function selectLevel(id){
     if(state.mode!=='ready')return;
-    level=W.levelInfo(id);state=C.createFlight(level);renderer.loadLevel(level);createCards();save();$('start').innerHTML='Start expedition <span>↗</span>';
+    level=W.levelInfo(id);state=C.createFlight(level);renderer.loadLevel(level);createCards(id);save();$('start').innerHTML='Start expedition <span>↗</span>';
   }
   function updateProgress(){
     $('gatePips').replaceChildren();
