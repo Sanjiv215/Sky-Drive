@@ -262,7 +262,7 @@
         tex(g,this.ocean,'uOpaque',this.t0.color,0);tex(g,this.ocean,'uDepth',this.t0.depth,1);int(g,this.ocean,'uSteps',this.params.reflect);
         g.bindVertexArray(this.waterVAO);g.drawElements(g.TRIANGLES,this.waterCount,g.UNSIGNED_INT,0);
       }
-      if(!preview)this.updateParticle(state,Math.min(dt,.08),this.time);
+      if(!preview&&dt>0)this.updateParticle(state,Math.min(dt,.08),this.time);
       if(this.particles.length&&camera!=='nose'){
         const sorted=this.particles.slice().sort((a,b)=>dot(sub(b.p,this.eye),B.f)-dot(sub(a.p,this.eye),B.f));const arr=[];
         for(const p of sorted){

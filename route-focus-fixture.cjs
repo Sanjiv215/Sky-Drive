@@ -29,7 +29,7 @@ function boot(saved={}){
  class Renderer{
   constructor(){this.stats={renders:0,resolution:[1280,720]};this.eye=null;this.target=null;}
   loadLevel(l){this.level=l}
-  render(){this.stats.renders++}
+  render(state,dt){this.stats.renders++;this.stats.renderDelta=dt;}
   setQuality(q){this.quality=q}
   project(){return {x:.5,y:.5,w:1,visible:true}}
   onContextLost(){}onContextRestored(){}
@@ -55,4 +55,17 @@ test('route selection keeps keyboard focus on the selected card after a refresh'
  assert.notEqual(next,old);
  assert.equal(next['aria-pressed'],'true');
  assert.equal(x.doc.activeElement,next);
+});
+
+test('pause freezes the rendered scene clock, not just the route timer',()=>{
+ const x=boot();x.$('start').onclick();x.tick(12);
+ assert(x.snapshot().graphics.renderDelta>0);
+ x.dispatch('keydown',{code:'Escape'});x.tick(30);
+ assert.equal(x.snapshot().mode,'paused');
+ assert.equal(x.snapshot().graphics.renderDelta,0);
+ const elapsed=x.snapshot().time;
+ x.tick(60);assert.equal(x.snapshot().time,elapsed);
+ x.dispatch('keydown',{code:'Escape'});x.tick(15);
+ assert.equal(x.snapshot().mode,'flying');
+ assert(x.snapshot().graphics.renderDelta>0);assert(x.snapshot().time>elapsed);
 });

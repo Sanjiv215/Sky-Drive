@@ -144,7 +144,8 @@
     if(state.mode==='ready'&&ts-lastDraw<32)return;
     if((state.mode==='paused'||state.mode==='complete')&&ts-lastDraw<130)return;
     lastDraw=ts;
-    try{renderer.render(state,state.mode==='ready'&&motionPreference?.matches?0:Math.min(.066,dt),camera,state.mode==='ready');}
+    const frozen=state.mode==='paused'||state.mode==='complete'||(state.mode==='ready'&&motionPreference?.matches);
+    try{renderer.render(state,frozen?0:Math.min(.066,dt),camera,state.mode==='ready');}
     catch(e){showFatal(e);return;}
     if(!fpsStart)fpsStart=ts;fpsFrames++;
     if(ts-fpsStart>=1200){visualFPS=fpsFrames*1000/(ts-fpsStart);fpsStart=ts;fpsFrames=0;}
