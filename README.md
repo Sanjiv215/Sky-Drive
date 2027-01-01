@@ -49,3 +49,7 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROMIUM_EXECUTABLE=/path/to/chromium node
 Open **race/index.html**, or use the Sky League link on the original scenic menu. This independent offline Canvas game keeps the Flight Atlas expedition and its original mechanics intact. Two laps around Cinnabar Circuit, five fictional pilots, four automatic sectors per lap, dynamic position, lap timing, overtakes, and a device-local best time. Follow the gold line with A/D or Left/Right for better speed, and use Shift or Space for short boosts. Staying close behind a rival increases reserve recovery. The small-screen left/right/boost buttons support held and simultaneous control. Escape or Pause freezes time and input; leaving the browser tab pauses the race. No obstacles, collisions, weapons, real-world flight controls or network services. Rivals use deterministic simplified arcade steering, not multiplayer. Artwork is original stylized 2.5D Canvas; no external assets or music.
 
 `node race/tests.cjs` verifies laps, position, reserve, drafting, bounds, deterministic timing, and that strategic steering/boost beats idle play. Open on desktop or touch browser to try the separate mode.
+
+## Copyright
+
+Copyright © 2027 Sanjiv Prasad. All rights reserved. See [COPYRIGHT.md](COPYRIGHT.md) for permitted personal gameplay and applicable exceptions.
