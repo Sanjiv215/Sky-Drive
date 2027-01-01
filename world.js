@@ -9,7 +9,7 @@
       spawn:[0,350,-4300],yaw:.04,limit:11200,ceiling:2900,sun:[-.58,.46,.68],sunColor:[1,.84,.66],sky:[.19,.39,.57],fog:[.66,.61,.53],fogRate:.000082,clouds:.22,cloudBase:1200,cloudTop:2150,water:false,
       route:[[70,0,-3600],[220,0,-2500],[90,0,-1350],[-220,0,-150],[-340,0,1100],[-50,0,2400]]},
     {id:'coast',name:'Cerulean Passage',tag:'02 / Island chain',description:'Skim the endless ocean, banking past wooded headlands and sea stacks.',seed:3782,
-      spawn:[-1550,300,-4450],yaw:.08,limit:11300,ceiling:3000,sun:[-.61,.48,.62],sunColor:[1,.96,.84],sky:[.19,.43,.58],fog:[.61,.73,.73],fogRate:.000069,clouds:.43,cloudBase:1050,cloudTop:2000,water:true,
+      spawn:[-1550,300,-4450],yaw:.08,limit:11300,ceiling:3000,sun:[-.61,.48,.62],sunColor:[1,.96,.84],sky:[.19,.43,.58],fog:[.61,.73,.73],fogRate:.000069,clouds:.32,cloudBase:1050,cloudTop:2000,water:true,
       route:[[-1500,0,-3580],[-1270,0,-2500],[-700,0,-1350],[-120,0,-200],[650,0,980],[1100,0,2450]]},
     {id:'storm',name:'Thunder Crown',tag:'03 / Mountain storm',description:'Climb into a layered storm and trace a serpentine ridge route.',seed:7341,
       spawn:[-680,860,-4450],yaw:.08,limit:11200,ceiling:3600,sun:[.42,.33,.84],sunColor:[.79,.83,1],sky:[.15,.26,.42],fog:[.34,.42,.54],fogRate:.000094,clouds:.82,cloudBase:620,cloudTop:2000,water:false,

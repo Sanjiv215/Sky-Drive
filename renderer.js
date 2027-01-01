@@ -61,7 +61,7 @@
   'float smith(float v,float r){float k=(r+1.)*(r+1.)*.125;return v/max(v*(1.-k)+k,.001);}\n'+
   'vec3 brdf(vec3 c,vec3 n,vec3 v,vec3 l,float rough,float metal){vec3 h=normalize(v+l);float nv=max(dot(n,v),.001),nl=max(dot(n,l),0.);vec3 f0=mix(vec3(.04),c,metal),F=f0+(1.-f0)*pow(1.-clamp(dot(h,v),0.,1.),5.);vec3 sp=ggx(n,h,rough)*smith(nv,rough)*smith(nl,rough)*F/max(4.*nv*nl,.01);return ((1.-F)*(1.-metal)*c/PI+sp)*nl;}\n'+
   'void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vP);float m=vMRM.x,rough=max(.08,vMRM.y),metal=vMRM.z;vec3 c=vC;float emiss=0.;\n'+
-  'if(m<.5){float grain=stoneNoise(vP.xz*.035+vP.y*.008);float macro=stoneNoise(vP.xz*.013),chips=stoneNoise(vP.xz*.087+vP.y*.019),fractures=stoneNoise(vP.xz*.049+vec2(vP.y*.035,0.));float detail=.96+.04*sin(vP.y*.07+vP.z*.004+macro*2.);float distance=length(vP-uEye);float close=1.-smoothstep(700.,4200.,distance);vec2 rockP=vec2(vP.x*.05+vP.y*.017,vP.z*.047+vP.y*.021);float sediment=stoneNoise(rockP);float flake=stoneNoise(rockP*3.7);c*=detail*(.87+.20*macro+.06*chips+.04*sediment)*mix(1.,.97+.05*flake+.04*grain,close);N=normalize(N+vec3((chips-.5)*.08,0.,(fractures-.5)*.08)*close);float edge=clamp(1.-N.y,0.,1.);c=mix(c,c*vec3(.82,.84,.86),edge*.25);}\n'+
+  'if(m<.5){float grain=stoneNoise(vP.xz*.035+vP.y*.008);float macro=stoneNoise(vP.xz*.013),chips=stoneNoise(vP.xz*.087+vP.y*.019),fractures=stoneNoise(vP.xz*.049+vec2(vP.y*.035,0.));float detail=.96+.04*sin(vP.y*.07+vP.z*.004+macro*2.);float distance=length(vP-uEye);float close=1.-smoothstep(700.,4200.,distance);vec2 rockP=vec2(vP.x*.05+vP.y*.017,vP.z*.047+vP.y*.021);float sediment=stoneNoise(rockP);float flake=stoneNoise(rockP*3.7);c*=detail*(.87+.20*macro+.06*chips+.04*sediment)*mix(1.,.97+.05*flake+.04*grain,close);N=normalize(N+vec3((chips-.5)*.08,0.,(fractures-.5)*.08)*close);float edge=clamp(1.-N.y,0.,1.);c=mix(c,c*vec3(.82,.84,.86),edge*.25);if(c.r>c.g*1.12&&c.g>c.b*1.1){float layers=sin(vP.y*.023+macro*1.7+vP.z*.0012);c*=1.-.13*smoothstep(.10,.55,layers)*edge;}}\n'+
   'else if(m>1.5&&m<2.5){float cell=vLocal.z*.14+vLocal.x*.035;float panel=abs(fract(cell)-.5);float a=max(fwidth(cell),.004);float seam=1.-smoothstep(.009,.019+a,panel);float fine=stoneNoise(vLocal.xz*.68);c*=1.-seam*.18;c*=.95+.10*fine;rough=clamp(rough+seam*.12+(fine-.5)*.08,.12,.75);}\n'+
   'else if(m>2.5&&m<3.5){vec2 uv=vec2(abs(N.x)>.6?vP.z:vP.x,vP.y);vec2 f=fract(uv/vec2(8.4,11.2));vec2 cell=floor(uv/vec2(8.4,11.2));float rw=h21(cell+floor(vP.xz*.005));float pix=max(fwidth(uv.x)/8.4,fwidth(uv.y)/11.2);float windowLOD=1.-smoothstep(.22,.78,pix);float inner=smoothstep(.11,.14,f.x)*(1.-smoothstep(.79,.84,f.x))*smoothstep(.16,.20,f.y)*(1.-smoothstep(.77,.82,f.y));float reveal=smoothstep(.19,.26,f.x)*(1.-smoothstep(.72,.78,f.x))*smoothstep(.26,.31,f.y)*(1.-smoothstep(.66,.73,f.y));vec2 viewT=vec2(abs(N.x)>.6?V.z:V.x,V.y)/max(.28,abs(dot(N,V)));vec2 roomUV=f-viewT*.10;float roomMask=smoothstep(.18,.25,roomUV.x)*(1.-smoothstep(.73,.81,roomUV.x))*smoothstep(.22,.29,roomUV.y)*(1.-smoothstep(.68,.78,roomUV.y));float curtain=step(.5,rw)*smoothstep(.61,.67,roomUV.x);float sill=smoothstep(.28,.31,roomUV.y)*(1.-smoothstep(.38,.40,roomUV.y));float mullion=step(.465,f.x)*(1.-step(.52,f.x));vec3 interior=mix(vec3(.085,.18,.24),vec3(.96,.67,.36),step(.48,rw)*uLight);float ceiling=.74+.26*smoothstep(.5,.75,roomUV.y);vec3 win=mix(vec3(.035,.06,.075),interior*ceiling,roomMask*reveal);win=mix(win,vec3(.15,.17,.19),curtain*.65);win*=1.-mullion*.82-sill*.43;float lit=step(.68,rw)*reveal*inner*max(.1,uLight);c=mix(c,win,inner*.96*windowLOD);c=mix(c,interior*.32,(1.-windowLOD)*.27);rough=mix(rough,.19,inner*windowLOD);metal=mix(metal,.48,inner*windowLOD);emiss=lit*.7*windowLOD;}\n'+
   'else if(m>3.5){float legacyRoute=1.-step(.005,length(c-vec3(.17,.85,.94)));vec3 signal=mix(c,vec3(.96,.71,.35),legacyRoute);frag=vec4(signal*1.035,1.);return;}\n'+
@@ -205,14 +205,16 @@
     }
     camera(state,dt,mode,preview){
       const B=flightBasis(state.yaw,state.pitch,state.bank);
+      // Fit the fictional craft in narrow portrait layouts without changing its model.
+      const portrait=clamp(.82/Math.max(.35,this.width/this.height),1.,1.75);
       let target=add(state.pos,mul(B.f,115)),eye;
       if(preview){
         const a=this.time*.074;
         eye=add(state.pos,add(mul(B.f,-137+Math.sin(a)*15),add(mul(B.r,18*Math.cos(a)),mul(B.up,58))));
         target=add(state.pos,add(mul(B.f,42),mul(B.up,10)));
-      }else if(mode==='wide')eye=add(state.pos,add(mul(B.f,-150),mul(B.up,58)));
+      }else if(mode==='wide')eye=add(state.pos,add(mul(B.f,-150*portrait),mul(B.up,58*portrait)));
       else if(mode==='nose'){eye=add(state.pos,add(mul(B.f,26),mul(B.up,3)));target=add(eye,mul(B.f,180));}
-      else eye=add(state.pos,add(mul(B.f,-80),add(mul(B.up,24),mul(B.r,4))));
+      else eye=add(state.pos,add(mul(B.f,-80*portrait),add(mul(B.up,24*portrait),mul(B.r,4))));
       if(!this.eye||this.lastCamera!==mode+preview){this.eye=eye;this.target=target;this.lastCamera=mode+preview;}
       else{const k=1-Math.exp(-dt*(preview?2.4:5.5));this.eye=this.eye.map((p,i)=>mix(p,eye[i],k));this.target=this.target.map((p,i)=>mix(p,target[i],k));}
       this.eye[1]=Math.max(this.eye[1],W.altitude(this.level,this.eye[0],this.eye[2])+20);
