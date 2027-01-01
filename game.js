@@ -8,12 +8,13 @@
   let gamepadPresent=false,gamepadMode='Keyboard & touch',gpuLost=false;
   const STORAGE='sky-drive-v100-state';
   function loadSaved(){
-    try{const s=JSON.parse(localStorage.getItem(STORAGE)||'{}');if(R.QUALITY[s.quality])quality=s.quality;
+    try{const s=JSON.parse(localStorage.getItem(STORAGE)||'{}');if(Object.hasOwn(R.QUALITY,s.quality))quality=s.quality;
       if(['chase','wide','nose'].includes(s.camera))camera=s.camera;return s;
     }catch(e){return {};}
   }
   const saved=loadSaved(),best={...(saved.best||{})};
-  function save(){try{localStorage.setItem(STORAGE,JSON.stringify({quality,camera,best}));}catch(e){}}
+  if(W.LEVELS.some(l=>l.id===saved.lastRoute)){level=W.levelInfo(saved.lastRoute);state=C.createFlight(level);}
+  function save(){try{localStorage.setItem(STORAGE,JSON.stringify({quality,camera,best,lastRoute:level.id}));}catch(e){}}
   function showFatal(e){running=false;ui.menu.hidden=true;ui.hud.hidden=true;ui.dialog.hidden=true;ui.settings.hidden=true;ui.fatal.hidden=false;
     $('fatalText').textContent='The graphics engine could not start: '+e.message+'. Try a WebGL2 browser with hardware acceleration.';console.error(e);}
   function setSelect(){
@@ -32,7 +33,7 @@
   }
   function selectLevel(id){
     if(state.mode!=='ready')return;
-    level=W.levelInfo(id);state=C.createFlight(level);renderer.loadLevel(level);createCards();$('start').innerHTML='Start expedition <span>↗</span>';
+    level=W.levelInfo(id);state=C.createFlight(level);renderer.loadLevel(level);createCards();save();$('start').innerHTML='Start expedition <span>↗</span>';
   }
   function updateProgress(){
     $('gatePips').replaceChildren();
@@ -66,7 +67,7 @@
     state.mode='flying';ui.dialog.hidden=true;ui.touch.hidden=!('ontouchstart'in window||navigator.maxTouchPoints>0);accumulator=0;closeKeys();
   }
   function home(){state=C.createFlight(level);state.mode='ready';ui.hud.hidden=true;ui.touch.hidden=true;ui.dialog.hidden=true;ui.settings.hidden=true;ui.menu.hidden=false;closeKeys();renderer.loadLevel(level);createCards();}
-  function nextLevel(){const i=W.LEVELS.findIndex(x=>x.id===level.id);level=W.levelInfo(W.LEVELS[(i+1)%W.LEVELS.length].id);renderer.loadLevel(level);start();}
+  function nextLevel(){const i=W.LEVELS.findIndex(x=>x.id===level.id);level=W.levelInfo(W.LEVELS[(i+1)%W.LEVELS.length].id);renderer.loadLevel(level);save();start();}
   function updateSettings(q){
     try{if(R.QUALITY[q]){quality=q;renderer.setQuality(quality);setSelect();save();}}
     catch(e){showFatal(e);}
