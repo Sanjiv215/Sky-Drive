@@ -232,7 +232,7 @@
     lathe([[12,2.64,.07,0,2.05],[8,3.54,.12,0,2.7],[2,3.34,.10,0,2.67],[-1,2.45,.07,0,2.10]],dark,1,.22,.55);
     function wing(side,poly,col){
       const p=poly.map(([x,y,z])=>[side*x,y,z]),q=p.map(v=>[v[0],v[1]-.52,v[2]]);
-      for(let i=1;i<p.length-1;i++){B.tri(p[0],p[i],p[i+1],col,2,.32,.62);B.tri(q[0],q[i+1],q[i],mul(col,.75),2,.4,.65);}
+      for(let i=1;i<p.length-1;i++){B.tri(p[0],p[i],p[i+1],col,2,.37,.28);B.tri(q[0],q[i+1],q[i],mul(col,.75),2,.44,.30);}
       for(let i=0;i<p.length;i++)B.quad(p[i],q[i],q[(i+1)%p.length],p[(i+1)%p.length],dark,1,.43,.6);
     }
     for(const side of [-1,1]){
