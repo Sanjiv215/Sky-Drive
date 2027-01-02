@@ -13,4 +13,5 @@ check('Drafting at a range boundary is fair regardless of player/rival update or
 check('Completed racers remain fixed and rank by finish time',()=>{let s=E.create();s.racers[2].finished=3;s.racers[1].finished=2;assert.equal(E.standings(s)[0],s.racers[1]);s.status='racing';let old=s.racers[1].d;E.step(s,.1);assert.equal(s.racers[1].d,old)});
 check('Progress is bounded at sectors and finish',()=>{assert.deepEqual(E.progress({d:0}),{lap:1,sector:1,total:0});assert.equal(E.progress({d:1001}).sector,2);assert.equal(E.progress({d:4001}).lap,2);assert.equal(E.progress({d:E.FINISH}).total,1)});
 check('Invalid numbers and negative dt do not advance',()=>{let s=E.create();s.status='racing';for(const x of [Infinity,NaN,0,-1])E.step(s,x);assert.equal(s.time,0)});
+check('Personal best never increases and ignores invalid stored records',()=>{assert.equal(E.bestTime(41,45.8),41);assert.equal(E.bestTime(45.8,41),41);assert.equal(E.bestTime('41',null,Infinity,-7,NaN,'oops',45.8),41);assert.equal(E.bestTime(null,Infinity,-7,'oops'),0);assert.equal(E.bestTime('45.8',40.7),40.7)});
 console.log(n+' racing checks passed');

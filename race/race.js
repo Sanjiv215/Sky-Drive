@@ -1,7 +1,8 @@
 (function(){
 'use strict';
 const E=SkyLeague,$=id=>document.getElementById(id),canvas=$('raceView'),ctx=canvas.getContext('2d',{alpha:false}),keys={},touch=new Map();let s=E.create(),last=0,paused=false,w=1,h=1,bank=0,best=0,steerVisual=0;
-try{best=Number(localStorage.getItem('skyLeagueBest'))||0}catch{}
+try{best=E.bestTime(localStorage.getItem('skyLeagueBest'))}catch{}
+function saveBest(time){best=E.bestTime(best,time);try{const saved=E.bestTime(localStorage.getItem('skyLeagueBest'));best=E.bestTime(best,saved);if(best!==saved)localStorage.setItem('skyLeagueBest',String(best))}catch{}}
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.max(1,w*dpr);canvas.height=Math.max(1,h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener('resize',resize);resize();
@@ -35,5 +36,5 @@ addEventListener('keydown',e=>{if(e.key==='Tab'&&!$('panel').hidden){const items
 addEventListener('keyup',e=>{if(bindings[e.key])keys[bindings[e.key]]=false});addEventListener('blur',()=>{clear();if(s.status==='racing'&&!paused)toggle()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(s.status==='racing'&&!paused)toggle()}});
 document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(paused||s.status!=='racing')return;try{b.setPointerCapture(e.pointerId)}catch{}touch.set(e.pointerId,b.dataset.key)});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,e=>touch.delete(e.pointerId));});
-let frame=0;function tick(now){const dt=Math.min((now-last)/1000||0,.1);last=now;if(s.status==='racing'&&!paused){const input={};for(const k of ['left','right','boost'])input[k]=keys[k]||[...touch.values()].includes(k);steerVisual=Number(!!input.right)-Number(!!input.left);E.step(s,dt,input);if(s.status==='finished'){ui();clear();$('pause').disabled=true;if(!best||s.time<best){best=s.time;try{localStorage.setItem('skyLeagueBest',String(best))}catch{}}open('P'+s.place+' · Race complete',fmt(s.time)+' total · '+s.racers[0].passes+' overtakes. Best time '+fmt(best)+'. '+s.laps.map((t,i)=>'Lap '+(i+1)+': '+fmt(t)).join(' | '),'Race again')}}render();if(frame++%6===0||s.status==='finished')ui();requestAnimationFrame(tick)}modal(true);requestAnimationFrame(tick);
+let frame=0;function tick(now){const dt=Math.min((now-last)/1000||0,.1);last=now;if(s.status==='racing'&&!paused){const input={};for(const k of ['left','right','boost'])input[k]=keys[k]||[...touch.values()].includes(k);steerVisual=Number(!!input.right)-Number(!!input.left);E.step(s,dt,input);if(s.status==='finished'){ui();clear();$('pause').disabled=true;saveBest(s.time);open('P'+s.place+' · Race complete',fmt(s.time)+' total · '+s.racers[0].passes+' overtakes. Best time '+fmt(best)+'. '+s.laps.map((t,i)=>'Lap '+(i+1)+': '+fmt(t)).join(' | '),'Race again')}}render();if(frame++%6===0||s.status==='finished')ui();requestAnimationFrame(tick)}modal(true);requestAnimationFrame(tick);
 })();

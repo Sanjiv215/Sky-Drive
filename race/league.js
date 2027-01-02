@@ -41,5 +41,6 @@
     return s;
   }
   function progress(r){const d=clamp(r.d,0,FINISH);return {lap:Math.min(LAPS,Math.floor(d/LENGTH)+1),sector:Math.min(SECTORS,Math.floor((d%LENGTH)/(LENGTH/SECTORS))+1),total:d/FINISH}}
-  return {LENGTH,LAPS,SECTORS,FINISH,create,standings,curve,line,step,progress,clamp};
+  function bestTime(...times){const valid=times.map(Number).filter(t=>Number.isFinite(t)&&t>0);return valid.length?Math.min(...valid):0;}
+  return {LENGTH,LAPS,SECTORS,FINISH,create,standings,curve,line,step,progress,clamp,bestTime};
 });
