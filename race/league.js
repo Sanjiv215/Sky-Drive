@@ -14,14 +14,16 @@
   function step(s,dt,input={}){
     if(s.status!=='racing'||!Number.isFinite(dt)||dt<=0)return s;
     dt=Math.min(dt,.1);
-    const before=standings(s),oldPlace=before.indexOf(s.racers[0])+1; s.time+=dt;
+    const before=standings(s),oldPlace=before.indexOf(s.racers[0])+1;
+    // Sample every pilot's slipstream against the same pre-step positions.
+    const drafting=s.racers.map(r=>draft(s,r));s.time+=dt;
     for(let i=0;i<s.racers.length;i++){
       const r=s.racers[i];if(r.finished!==null)continue;
       const ideal=line(r.d),old=r.d,oldSpeed=r.speed;
       const steering=i?clamp((line(r.d+105)+Math.sin(r.d*.004+i*3)*.24-r.lane)*2.5,-1,1):(Number(!!input.right)-Number(!!input.left));
       r.lane=clamp(r.lane+steering*1.65*dt,-1,1);
       const proximity=1-clamp(Math.abs(r.lane-ideal)/1.45,0,1);
-      r.drafting=draft(s,r);
+      r.drafting=drafting[i];
       const wantsBoost=i?(r.charge>24&&Math.sin(s.time*.86+i*2.1)>.55):!!input.boost;
       if(r.charge>=22)r.exhausted=false; if(r.charge<=.01)r.exhausted=true; r.boosting=wantsBoost&&!r.exhausted;
       r.charge=clamp(r.charge+(r.boosting?-27:3.5+proximity*4+(r.drafting?11:0))*dt,0,100);
